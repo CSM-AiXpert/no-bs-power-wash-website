@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { Check, ArrowRight } from "lucide-react";
-import Reveal from "@/components/motion/Reveal";
+import { Check, ArrowRight, AlertTriangle, ClipboardList, Clock, Tag } from "lucide-react";
 import CTABand from "@/components/layout/CTABand";
+import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import BeforeAfterSlider from "@/components/results/BeforeAfterSlider";
+import RichText from "@/components/ui/RichText";
 import { services, getService } from "@/lib/data/services";
 import { pairs } from "@/lib/data/results";
 import { posts } from "@/lib/data/blog";
+import { locations } from "@/lib/data/locations";
 import { site } from "@/lib/data/site";
+import { pageMeta, faqSchema, BUSINESS_ID, abs } from "@/lib/seo";
 
 export function generateStaticParams() {
   return services.map((s) => ({ service: s.slug }));
@@ -19,12 +23,16 @@ export async function generateMetadata({ params }: { params: Promise<{ service: 
   const { service: slug } = await params;
   const s = getService(slug);
   if (!s) return {};
-  return {
-    title: `${s.shortName} | Bluffton, Hilton Head & Beaufort SC`,
-    description: `${s.description.slice(0, 150)}... Free quote: ${site.phone}.`,
-    alternates: { canonical: `/services/${s.slug}` },
-  };
+  return pageMeta({
+    title: s.metaTitle,
+    description: s.metaDescription,
+    path: `/services/${s.slug}`,
+    image: `/og/service-${s.slug}.jpg`,
+    imageAlt: `${s.shortName} by No BS Power Wash in the South Carolina Lowcountry`,
+  });
 }
+
+const d = (ms: number) => ({ "--sc-d": `${ms}ms` }) as CSSProperties;
 
 export default async function ServicePage({ params }: { params: Promise<{ service: string }> }) {
   const { service: slug } = await params;
@@ -32,134 +40,237 @@ export default async function ServicePage({ params }: { params: Promise<{ servic
   if (!s) notFound();
 
   const servicePairs = pairs.filter((p) => s.pairs.includes(p.id)).slice(0, 2);
-  const related = posts.filter((p) => p.serviceSlug === s.slug).slice(0, 2);
+  const related = s.relatedBlogSlugs
+    .map((rs) => posts.find((p) => p.slug === rs))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p))
+    .slice(0, 4);
+  const towns = locations.filter((l) => l.topServices.includes(s.slug));
+  const otherServices = services.filter((x) => x.slug !== s.slug);
 
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: s.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-  };
   const serviceSchema = {
     "@context": "https://schema.org",
     "@type": "Service",
+    "@id": `${abs(`/services/${s.slug}`)}#service`,
     name: s.shortName,
-    provider: { "@type": "LocalBusiness", name: site.name, telephone: "+1-843-321-9345" },
-    areaServed: site.areas,
-    description: s.description,
+    serviceType: s.shortName,
+    description: s.answer,
+    url: abs(`/services/${s.slug}`),
+    image: abs(`/results/${s.images[0]}`),
+    provider: { "@id": BUSINESS_ID },
+    areaServed: locations.map((l) => ({ "@type": "City", name: l.cityName, containedInPlace: { "@type": "State", name: "South Carolina" } })),
+    audience: { "@type": "Audience", audienceType: "Homeowners, HOAs, realtors, and property managers" },
   };
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema(s.faqs)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }} />
 
-      <section className="border-b border-white/10">
-        <div className="mx-auto max-w-5xl px-4 pb-16 pt-32 sm:px-6">
-          <Reveal>
-            <p className="eyebrow">
-              <Link href="/services" className="hover:text-white">Services</Link> / {s.shortName}
-            </p>
-            <h1 className="mt-3 font-hero text-4xl font-extrabold text-white sm:text-5xl">{s.name}</h1>
-            <p className="mt-3 font-display text-xl text-electric">{s.tagline}</p>
-            <p className="mt-5 max-w-3xl text-lg leading-relaxed text-chrome">{s.description}</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/contact" className="rounded-lg bg-electric/90 px-7 py-3.5 text-center font-bold text-ink transition-colors hover:bg-white">Get a Free Quote</Link>
-              <a href={site.phoneHref} className="rounded-lg glass px-7 py-3.5 text-center font-semibold text-chrome transition-colors hover:text-white">Call or text {site.phone}</a>
-            </div>
-          </Reveal>
+      <section className="relative isolate mx-auto max-w-6xl px-5 pb-14 pt-32 sm:px-6 sm:pt-36">
+        <div aria-hidden="true" className="hero-scrim pointer-events-none absolute inset-0 -z-10" />
+        <Breadcrumbs crumbs={[{ name: "Services", path: "/services" }, { name: s.shortName, path: `/services/${s.slug}` }]} />
+        <h1 className="font-hero on-slab mt-3 text-[clamp(2.75rem,7vw,5.5rem)] leading-[0.9] text-white text-balance">{s.name}</h1>
+        <p className="on-slab mt-4 font-display text-xl font-bold text-electric sm:text-2xl">{s.tagline}</p>
+        <p className="on-slab mt-5 max-w-3xl text-lg leading-relaxed text-chrome">{s.description}</p>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <Link href="/contact" className="btn-primary">Get a Free Quote</Link>
+          <a href={site.phoneHref} className="btn-glass">Call or text {site.phone}</a>
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
-        <Reveal>
-          <h2 className="font-display text-2xl font-extrabold text-white">What this solves</h2>
-          <ul className="mt-6 space-y-3">
-            {s.solves.map((x) => (
-              <li key={x} className="flex gap-3 text-chrome">
-                <Check className="mt-0.5 h-5 w-5 shrink-0 text-electric" aria-hidden="true" />
-                <span>{x}</span>
+      {/* quotable answer + long-form overview */}
+      <section className="mx-auto grid max-w-6xl gap-6 px-5 pb-16 sm:px-6 lg:grid-cols-[1fr_1.35fr]">
+        <div data-sc-in="" className="glass-blue h-fit rounded-2xl p-7 sm:p-8 lg:sticky lg:top-24">
+          <div className="relative z-[2]">
+            <p className="font-mono-hud text-xs font-bold uppercase tracking-[0.2em] text-electric">In plain English</p>
+            <h2 className="mt-3 font-display text-2xl font-extrabold text-white">What is {s.shortName.toLowerCase()}?</h2>
+            <p className="mt-4 text-base leading-relaxed text-chrome">{s.answer}</p>
+            <div className="relative mt-6 aspect-[4/3] overflow-hidden rounded-xl">
+              <Image src={`/results/${s.images[0]}`} alt={`${s.shortName} result from a No BS Power Wash job`} fill sizes="(max-width: 1024px) 100vw, 440px" className="object-cover" />
+            </div>
+          </div>
+        </div>
+        <div data-sc-in="" style={d(80)} className="glass-deep rounded-2xl p-7 sm:p-9">
+          <div className="relative z-[2] space-y-5 text-[1.05rem] leading-relaxed text-chrome">
+            <h2 className="font-display text-3xl font-extrabold tracking-[-0.02em] text-white">How we approach it</h2>
+            {s.overview.map((para, i) => (
+              <p key={i}>
+                <RichText text={para} />
+              </p>
+            ))}
+            <h3 className="pt-3 font-display text-xl font-extrabold text-white">Signs it is time</h3>
+            <ul className="space-y-3">
+              {s.signs.map((x) => (
+                <li key={x} className="flex gap-3">
+                  <AlertTriangle className="mt-1 h-4 w-4 shrink-0 text-signal-ink" aria-hidden="true" />
+                  <span>{x}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-7xl gap-6 px-5 pb-16 sm:px-6 lg:grid-cols-2">
+        <div data-sc-in="" className="glass-deep rounded-2xl p-7 sm:p-9">
+          <div className="relative z-[2]">
+            <h2 className="font-display text-3xl font-extrabold tracking-[-0.02em] text-white">What this solves</h2>
+            <ul className="mt-6 space-y-3.5">
+              {s.solves.map((x) => (
+                <li key={x} className="flex gap-3 text-base leading-relaxed text-chrome">
+                  <Check className="mt-0.5 h-5 w-5 shrink-0 text-electric" aria-hidden="true" />
+                  <span>{x}</span>
+                </li>
+              ))}
+            </ul>
+            <h3 className="mt-10 font-display text-lg font-extrabold text-white">Surfaces we handle</h3>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {s.surfaces.map((x) => (
+                <span key={x} className="chip px-3.5 py-2 text-[0.7rem]">{x}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-col gap-6">
+          <div data-sc-in="" style={d(80)} className="glass-blue rounded-2xl p-7 sm:p-9">
+            <div className="relative z-[2]">
+              <h2 className="font-display text-3xl font-extrabold tracking-[-0.02em] text-white">Why method matters</h2>
+              <p className="mt-4 text-base leading-relaxed text-chrome">{s.methodNote}</p>
+            </div>
+          </div>
+          <ol data-sc-in="" style={d(160)} className="glass rounded-2xl p-7 sm:p-9">
+            {s.process.map((p, i) => (
+              <li key={p.title} className={`relative z-[2] flex gap-4 ${i > 0 ? "mt-5 border-t border-white/10 pt-5" : ""}`}>
+                <span className="font-mono-hud mt-0.5 text-xs font-bold uppercase tracking-[0.2em] text-signal-ink">Step {i + 1}</span>
+                <div>
+                  <h3 className="font-display text-lg font-extrabold text-white">{p.title}</h3>
+                  <p className="mt-1 text-base leading-relaxed text-chrome">{p.body}</p>
+                </div>
               </li>
             ))}
-          </ul>
-          <h3 className="mt-10 font-display text-lg font-bold text-white">Surfaces we handle</h3>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {s.surfaces.map((x) => (
-              <span key={x} className="rounded-full border glass px-4 py-1.5 text-sm text-chrome">{x}</span>
-            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* the questions every buyer has before they call: price, time, prep */}
+      <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-6">
+        <h2 data-sc-in="" className="on-slab font-display text-3xl font-extrabold tracking-[-0.02em] text-white sm:text-4xl">
+          Price, timing, and prep. <span className="text-electric">Straight.</span>
+        </h2>
+        <div className="mt-8 grid gap-5 lg:grid-cols-3">
+          <div data-sc-in="" className="glass rounded-2xl p-7">
+            <div className="relative z-[2]">
+              <Tag className="h-6 w-6 text-electric" aria-hidden="true" />
+              <h3 className="mt-4 font-display text-xl font-extrabold text-white">What sets the price</h3>
+              <ul className="mt-4 list-disc space-y-2 pl-5 text-[0.95rem] leading-relaxed text-chrome">
+                {s.pricingFactors.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+              <p className="mt-4 text-[0.95rem] leading-relaxed text-chrome">
+                You get one firm number before any work starts. More in <Link href="/pricing" className="font-semibold text-electric underline underline-offset-4">how our pricing works</Link>.
+              </p>
+            </div>
           </div>
-        </Reveal>
-        <Reveal delay={0.1}>
-          <div className="rounded-2xl border glass-blue p-7">
-            <h2 className="font-display text-2xl font-extrabold text-white">Why method matters</h2>
-            <p className="mt-4 leading-relaxed text-chrome">{s.methodNote}</p>
+          <div data-sc-in="" style={d(80)} className="glass rounded-2xl p-7">
+            <div className="relative z-[2]">
+              <Clock className="h-6 w-6 text-electric" aria-hidden="true" />
+              <h3 className="mt-4 font-display text-xl font-extrabold text-white">How long it takes</h3>
+              <p className="mt-4 text-[0.95rem] leading-relaxed text-chrome">
+                <RichText text={s.timing} />
+              </p>
+            </div>
           </div>
-          <div className="mt-8 space-y-5">
-            {s.process.map((p, i) => (
-              <div key={p.title} className="flex gap-4">
-                <span className="font-display text-2xl font-extrabold text-electric/50">{String(i + 1).padStart(2, "0")}</span>
-                <div>
-                  <h3 className="font-display font-bold text-white">{p.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-mist">{p.body}</p>
-                </div>
-              </div>
-            ))}
+          <div data-sc-in="" style={d(160)} className="glass rounded-2xl p-7">
+            <div className="relative z-[2]">
+              <ClipboardList className="h-6 w-6 text-electric" aria-hidden="true" />
+              <h3 className="mt-4 font-display text-xl font-extrabold text-white">Before we arrive</h3>
+              <ul className="mt-4 list-disc space-y-2 pl-5 text-[0.95rem] leading-relaxed text-chrome">
+                {s.prep.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </div>
           </div>
-        </Reveal>
+        </div>
       </section>
 
       {servicePairs.length > 0 && (
-        <section className="band glass-deep my-12 py-16">
-          <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-            <Reveal>
-              <h2 className="font-display text-2xl font-extrabold text-white">Real {s.shortName.toLowerCase()} results</h2>
-            </Reveal>
-            <div className="mt-8 grid gap-8 md:grid-cols-2">
-              {servicePairs.map((p) => (
-                <Reveal key={p.id}>
-                  <BeforeAfterSlider before={p.before} after={p.after} beforeAlt={p.beforeAlt} afterAlt={p.afterAlt} title={p.title} />
-                </Reveal>
-              ))}
-            </div>
-            <Reveal delay={0.1}>
-              <Link href="/results" className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-electric hover:text-white">
+        <section className="band glass-deep my-10 overflow-hidden">
+          <div className="relative z-[2] mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
+            <div data-sc-in="" className="flex flex-wrap items-end justify-between gap-5">
+              <h2 className="font-display text-3xl font-extrabold tracking-[-0.02em] text-white sm:text-4xl">
+                Real {s.shortName.toLowerCase()} <span className="text-electric">results</span>
+              </h2>
+              <Link href="/results" className="btn-glass btn-sm">
                 Full results gallery <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-            </Reveal>
+            </div>
+            <div className="mt-8 grid gap-6 md:grid-cols-2">
+              {servicePairs.map((p) => (
+                <BeforeAfterSlider key={p.id} before={p.before} after={p.after} beforeAlt={p.beforeAlt} afterAlt={p.afterAlt} title={p.title} />
+              ))}
+            </div>
           </div>
         </section>
       )}
 
-      <section className="mx-auto max-w-5xl px-4 py-20 sm:px-6">
-        <Reveal>
-          <h2 className="font-display text-2xl font-extrabold text-white">Common questions</h2>
-          <div className="mt-8 space-y-4">
-            {s.faqs.map((f) => (
-              <details key={f.q} className="group rounded-xl border glass p-5 open:border-electric/50">
-                <summary className="cursor-pointer list-none font-display font-bold text-white marker:hidden">
-                  {f.q}
-                  <span className="float-right text-electric transition-transform group-open:rotate-45" aria-hidden="true">+</span>
-                </summary>
-                <p className="mt-3 leading-relaxed text-mist">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </Reveal>
+      <section className="mx-auto max-w-4xl px-5 py-16 sm:px-6">
+        <h2 data-sc-in="" className="on-slab font-display text-3xl font-extrabold tracking-[-0.02em] text-white sm:text-4xl">{s.shortName} questions</h2>
+        <div className="mt-8 space-y-3">
+          {s.faqs.map((f, i) => (
+            <details key={f.q} data-sc-in="" style={d(i * 50)} className="glass group rounded-2xl">
+              <summary className="relative z-[2] flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 font-display text-lg font-extrabold text-white marker:hidden [&::-webkit-details-marker]:hidden">
+                {f.q}
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-electric/12 text-xl leading-none text-electric ring-1 ring-electric/35 transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
+              </summary>
+              <p className="relative z-[2] px-6 pb-6 text-base leading-relaxed text-chrome">
+                <RichText text={f.a} />
+              </p>
+            </details>
+          ))}
+        </div>
+        <p className="on-slab mt-6 text-base text-chrome">
+          More answers on the <Link href="/faq" className="font-semibold text-electric underline underline-offset-4">full FAQ page</Link>.
+        </p>
+
         {related.length > 0 && (
-          <Reveal delay={0.1}>
-            <h3 className="mt-14 font-display text-lg font-bold text-white">Keep reading</h3>
+          <>
+            <h3 className="on-slab mt-14 font-display text-2xl font-extrabold text-white">Read before you book</h3>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              {related.map((p) => (
-                <Link key={p.slug} href={`/blog/${p.slug}`} className="cursor-pointer rounded-xl border glass p-5 transition-colors hover:border-electric/60 lift">
-                  <p className="eyebrow">{p.dateLabel}</p>
-                  <p className="mt-2 font-display font-bold text-white">{p.title}</p>
+              {related.map((p, i) => (
+                <Link key={p.slug} href={`/blog/${p.slug}`} data-sc-in="" style={d(i * 70)} className="glass lift cursor-pointer rounded-2xl p-5">
+                  <p className="relative z-[2] font-mono-hud text-[0.7rem] font-bold uppercase tracking-[0.16em] text-mist">{p.readTime}</p>
+                  <p className="relative z-[2] mt-2 font-display text-lg font-extrabold leading-snug text-white">{p.title}</p>
                 </Link>
               ))}
             </div>
-          </Reveal>
+          </>
         )}
+
+        <h3 className="on-slab mt-14 font-display text-2xl font-extrabold text-white">{s.shortName} near you</h3>
+        <p className="on-slab mt-3 text-base leading-relaxed text-chrome">
+          We offer {s.shortName.toLowerCase()} across the Lowcountry, including{" "}
+          {(towns.length ? towns : locations).map((l, i, arr) => (
+            <span key={l.slug}>
+              <Link href={`/service-areas/${l.slug}`} className="font-semibold text-electric hover:underline">{l.shortName}</Link>
+              {i < arr.length - 2 ? ", " : i === arr.length - 2 ? ", and " : ""}
+            </span>
+          ))}
+          . Not sure you are in range? <a href={site.smsHref} className="font-semibold text-electric hover:underline">Text {site.phone}</a> and ask.
+        </p>
+
+        <h3 className="on-slab mt-12 font-display text-2xl font-extrabold text-white">Other services</h3>
+        <div className="mt-4 flex flex-wrap gap-2.5">
+          {otherServices.map((o) => (
+            <Link key={o.slug} href={`/services/${o.slug}`} className="chip px-4 py-2.5 text-[0.72rem] hover:text-white">
+              {o.shortName}
+            </Link>
+          ))}
+        </div>
       </section>
 
-      <CTABand />
+      <CTABand title={`Get a straight quote on ${s.shortName.toLowerCase()}.`} />
     </>
   );
 }

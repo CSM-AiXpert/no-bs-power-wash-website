@@ -8,7 +8,7 @@ export const site = {
   email: "bob@nobspowerwash.com",
   emailHref: "mailto:bob@nobspowerwash.com",
   tagline: "No Games. Just Clean.",
-  url: "https://nobspowerwash.com",
+  url: "https://www.nobspowerwash.com",
   areas: ["Bluffton, SC", "Hilton Head Island, SC", "Beaufort, SC", "Okatie, SC", "Hardeeville, SC", "Ridgeland, SC"],
   areasLine: "Bluffton, Hilton Head Island, Beaufort, Okatie, Hardeeville, Ridgeland, and the surrounding Lowcountry",
   socials: [

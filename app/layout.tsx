@@ -5,8 +5,15 @@ import Nav from "@/components/layout/Nav";
 import Footer from "@/components/layout/Footer";
 import DeferredChrome from "@/components/layout/DeferredChrome";
 import { site } from "@/lib/data/site";
+import { services } from "@/lib/data/services";
+import { locations } from "@/lib/data/locations";
+import { BUSINESS_ID } from "@/lib/seo";
 import StickyCommunities from "@/components/sections/StickyCommunities";
 import ScrollProgress from "@/components/motion/ScrollProgress";
+import ScrollCraftMount from "@/components/motion/ScrollCraftMount";
+import GlassLight from "@/components/motion/GlassLight";
+import ScrollToTop from "@/components/motion/ScrollToTop";
+import { reloadToTop } from "@/components/motion/reloadToTop";
 
 const mulish = Mulish({ subsets: ["latin"], variable: "--font-mulish", display: "swap" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap", preload: false });
@@ -15,11 +22,11 @@ const hero = Barlow_Condensed({ subsets: ["latin"], variable: "--font-barlow", d
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `No BS Power Wash | No Games. Just Clean. | Bluffton & Hilton Head SC`,
+    default: `Bluffton & Hilton Head Pressure Washing | No BS Power Wash`,
     template: `%s | No BS Power Wash`,
   },
   description:
-    "Professional pressure washing, power washing, and soft washing in Bluffton, Hilton Head Island, and Beaufort SC. Quality results without the BS. Call or text 843-321-9345 for a free quote.",
+    "Owner-operated pressure washing and soft washing in Bluffton, Hilton Head Island, Beaufort, and the SC Lowcountry. Houses, roofs, driveways. Call 843-321-9345.",
   openGraph: {
     siteName: site.name,
     title: "No BS Power Wash | No Games. Just Clean.",
@@ -39,20 +46,37 @@ export const metadata: Metadata = {
 
 const localBusinessSchema = {
   "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  "@id": `${site.url}/#business`,
+  "@type": "HomeAndConstructionBusiness",
+  "@id": BUSINESS_ID,
   name: site.name,
+  legalName: site.legalName,
+  alternateName: "No BS Power Wash",
   description:
-    "Pressure washing, power washing, and soft washing for homes and businesses in Bluffton, Hilton Head Island, and Beaufort SC.",
+    "Owner-operated pressure washing, power washing, and soft washing company serving homes and businesses in Bluffton, Hilton Head Island, Beaufort, Okatie, Hardeeville, and Ridgeland, South Carolina.",
   url: site.url,
   telephone: "+1-843-321-9345",
   email: site.email,
-  founder: { "@type": "Person", name: site.owner },
-  areaServed: site.areas.map((a) => ({ "@type": "City", name: a })),
+  logo: `${site.url}/brand/nobs-logo.webp`,
+  image: [`${site.url}/social-share.webp`, `${site.url}/results/clean-bright-vinyl-siding-after-a-house-wash.webp`],
+  founder: { "@type": "Person", name: site.owner, jobTitle: "Owner" },
+  address: { "@type": "PostalAddress", addressLocality: "Bluffton", addressRegion: "SC", addressCountry: "US" },
+  areaServed: locations.map((l) => ({
+    "@type": "City",
+    name: l.cityName,
+    containedInPlace: { "@type": "State", name: "South Carolina" },
+    url: `${site.url}/service-areas/${l.slug}`,
+  })),
+  knowsAbout: ["Soft washing", "Pressure washing", "House washing", "Roof cleaning", "Concrete cleaning", "Algae and mildew removal", "Gloeocapsa magma roof streaks"],
   slogan: site.tagline,
-  image: `${site.url}/brand/nobs-logo.webp`,
   sameAs: site.socials.map((social) => social.href),
-  priceRange: "$$",
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: "Exterior cleaning services",
+    itemListElement: services.map((s) => ({
+      "@type": "Offer",
+      itemOffered: { "@type": "Service", name: s.shortName, url: `${site.url}/services/${s.slug}` },
+    })),
+  },
 };
 
 const websiteSchema = {
@@ -62,13 +86,14 @@ const websiteSchema = {
   name: site.name,
   url: site.url,
   inLanguage: "en-US",
-  publisher: { "@id": `${site.url}/#business` },
+  publisher: { "@id": BUSINESS_ID },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${mulish.variable} ${jetbrains.variable} ${hero.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${mulish.variable} ${jetbrains.variable} ${hero.variable}`}>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: reloadToTop }} />
         <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-readable site summary" />
       </head>
       <body className="min-h-screen bg-ink text-white antialiased">
@@ -84,6 +109,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main" className="relative">{children}</main>
         <Footer />
         <StickyCommunities />
+        <ScrollCraftMount />
+        <GlassLight />
+        <ScrollToTop />
       </body>
     </html>
   );

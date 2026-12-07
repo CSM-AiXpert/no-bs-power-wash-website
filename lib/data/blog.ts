@@ -1,7 +1,18 @@
+import { guidePosts } from "./posts/guides";
+import { localPosts } from "./posts/local";
+import { surfacePosts } from "./posts/surfaces";
+
 export type BlogBlock =
   | { type: "h2"; text: string }
+  | { type: "h3"; text: string }
   | { type: "p"; text: string }
-  | { type: "ul"; items: string[] };
+  | { type: "ul"; items: string[] }
+  | { type: "ol"; items: string[] }
+  /** quotable direct answer, rendered as a highlighted box (AI Overviews / snippets) */
+  | { type: "answer"; text: string }
+  | { type: "callout"; title: string; text: string }
+  | { type: "table"; caption: string; head: string[]; rows: string[][] }
+  | { type: "figure"; src: string; alt: string; caption: string; width: number; height: number };
 
 export type BlogPost = {
   slug: string;
@@ -9,6 +20,8 @@ export type BlogPost = {
   excerpt: string;
   date: string;
   dateLabel: string;
+  /** last substantive revision, ISO date */
+  updated?: string;
   service: string;
   serviceSlug: string;
   image: string;
@@ -17,9 +30,10 @@ export type BlogPost = {
   metaDescription: string;
   readTime: string;
   body: BlogBlock[];
+  faqs?: { q: string; a: string }[];
 };
 
-export const posts: BlogPost[] = [
+const corePosts: BlogPost[] = [
   {
     slug: "lowcountry-exterior-cleaning-calendar",
     title: "The Lowcountry Exterior Cleaning Calendar: What to Wash and When",
@@ -27,18 +41,19 @@ export const posts: BlogPost[] = [
       "Bluffton and Hilton Head weather is rough on houses. Here is a simple month-by-month plan for keeping your siding, roof, driveway, and porch clean all year.",
     date: "2026-08-12",
     dateLabel: "August 12, 2026",
+    updated: "2026-12-07",
     service: "Soft Washing",
     serviceSlug: "soft-washing",
-    image: "paver-patio-bright-and-clean-after-washing.webp",
-    imageAlt: "A freshly soft washed Lowcountry home exterior in Bluffton SC",
-    metaTitle: "Lowcountry Exterior Cleaning Calendar | No BS Power Wash",
+    image: "tan-house-siding-bright-after-a-soft-wash.webp",
+    imageAlt: "Tan vinyl siding on a two-story Lowcountry home, bright and even after a soft wash",
+    metaTitle: "Lowcountry Exterior Cleaning Calendar",
     metaDescription:
       "What to wash and when in Bluffton, Hilton Head, and Beaufort. A simple seasonal schedule for house washing, roof cleaning, driveways, and porches.",
     readTime: "7 min read",
     body: [
       {
         type: "p",
-        text: "Short version: in the Lowcountry you should wash your house once a year, treat your roof every couple of years, and hit the driveway and porch once or twice a year, timed around pollen season and hurricane season. Here is the full calendar so you can stop guessing.",
+        text: "Short version: in the Lowcountry you should wash your house every 12 to 24 months (every year if it is shaded or near water), check the roof every year and treat it when streaks come back, and clean the driveway and porch once a year, twice under heavy shade, timed around pollen season and hurricane season. Here is the full calendar so you can stop guessing.",
       },
       {
         type: "p",
@@ -82,7 +97,7 @@ export const posts: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "House washing: once a year, ideally February through May",
+          "House washing: every 12 to 24 months, yearly for shaded or waterfront homes, ideally February through May",
           "Roof cleaning: every two to three years, fall and winter are ideal",
           "Driveway and concrete cleaning: once a year, twice if you have heavy shade or tree cover",
           "Screened porch cleaning: every spring after pollen, plus a fall rinse if you are near the water",
@@ -108,9 +123,9 @@ export const posts: BlogPost[] = [
     dateLabel: "August 5, 2026",
     service: "Pressure & Power Washing",
     serviceSlug: "pressure-power-washing",
-    image: "covered-porch-floor-with-hose-laid-out-before-washing.webp",
-    imageAlt: "Driveway pressure washing in progress on a Lowcountry home",
-    metaTitle: "7 DIY Pressure Washing Mistakes | No BS Power Wash",
+    image: "concrete-walkway-mid-wash-showing-clean-strip-against-dirty-concrete.webp",
+    imageAlt: "Concrete walkway mid-wash, with one clean strip showing how much grime the rest of the slab is holding",
+    metaTitle: "7 DIY Pressure Washing Mistakes",
     metaDescription:
       "Thinking about renting a pressure washer? These 7 DIY mistakes damage siding, roofs, and concrete across Bluffton and Hilton Head. Read this first.",
     readTime: "7 min read",
@@ -180,18 +195,19 @@ export const posts: BlogPost[] = [
       "Screened porches are the best room in a Lowcountry house and the hardest to keep clean. Here is how to handle pollen, mildew, and salt film without shredding your screens.",
     date: "2026-07-29",
     dateLabel: "July 29, 2026",
+    updated: "2026-12-07",
     service: "Screened Porch Cleaning",
     serviceSlug: "screened-porch-cleaning",
-    image: "tall-house-siding-with-dark-staining-before-washing.webp",
-    imageAlt: "Clean screened porch on a Lowcountry home after professional cleaning",
-    metaTitle: "Screened Porch Cleaning in the Lowcountry | No BS Power Wash",
+    image: "screened-patio-concrete-floor-clean-after-washing.webp",
+    imageAlt: "Screened patio and concrete floor clean after a low-pressure wash",
+    metaTitle: "Screened Porch Cleaning in the Lowcountry",
     metaDescription:
       "Pollen in spring, mildew all summer, salt film near the coast. How to clean a screened porch in Bluffton or Hilton Head without damaging screens or frames.",
     readTime: "6 min read",
     body: [
       {
         type: "p",
-        text: "The short answer: a Lowcountry screened porch needs a gentle wash at least twice a year, once after spring pollen and once in the fall, using low pressure and a mild cleaning solution. Anything more aggressive risks torn screens, chalky frames, and water damage to whatever is inside.",
+        text: "The short answer: a Lowcountry screened porch needs a gentle wash once a year after spring pollen, plus a fall cleaning if it sits near water or under trees, using low pressure and a mild cleaning solution. Anything more aggressive risks torn screens, chalky frames, and water damage to whatever is inside.",
       },
       {
         type: "p",
@@ -246,14 +262,15 @@ export const posts: BlogPost[] = [
     slug: "exterior-cleaning-before-listing-your-home",
     title: "Selling Your Home? Why Exterior Cleaning Comes Before the Photographer",
     excerpt:
-      "Buyers judge a house in the first eight seconds, and that judgment happens at the curb. Here is why a wash before listing photos is the highest-return prep you can do.",
+      "Buyers start judging a home with the first listing photo, and that photo is the exterior. Here is why a wash before the photographer arrives is the most visible prep you can do.",
     date: "2026-07-22",
     dateLabel: "July 22, 2026",
+    updated: "2026-12-07",
     service: "House Washing",
     serviceSlug: "house-washing",
-    image: "long-siding-wall-with-gray-mildew-streaks-before-washing.webp",
-    imageAlt: "Freshly washed Lowcountry home exterior ready for listing photos",
-    metaTitle: "Exterior Cleaning Before Selling Your Home | Bluffton SC",
+    image: "curved-front-walkway-clean-after-pressure-washing.webp",
+    imageAlt: "Front of a gray board-and-batten home under tall pines, with a clean curved concrete walkway leading to the door",
+    metaTitle: "Exterior Cleaning Before Selling a Bluffton Home",
     metaDescription:
       "Listing your Bluffton or Hilton Head home? Wash the exterior before the photographer arrives. Clean siding, roof, and driveway change buyer perception fast.",
     readTime: "6 min read",
@@ -316,9 +333,9 @@ export const posts: BlogPost[] = [
     dateLabel: "July 15, 2026",
     service: "House Washing",
     serviceSlug: "house-washing",
-    image: "curving-paver-walkway-dark-with-algae-before-cleaning.webp",
-    imageAlt: "Clean home exterior in a Bluffton HOA community after soft washing",
-    metaTitle: "Got an HOA Letter About Your Exterior? | No BS Power Wash",
+    image: "long-siding-wall-with-gray-mildew-streaks-before-washing.webp",
+    imageAlt: "Long siding wall with gray mildew streaks, the kind of exterior that draws an HOA appearance letter",
+    metaTitle: "Got an HOA Letter About Your Exterior?",
     metaDescription:
       "HOA notice about dirty siding, roof stains, or a mildew driveway? What Bluffton and Hilton Head homeowners should do first, and how fast it can be fixed.",
     readTime: "6 min read",
@@ -389,8 +406,8 @@ export const posts: BlogPost[] = [
     dateLabel: "July 8, 2026",
     service: "Driveway & Concrete Cleaning",
     serviceSlug: "driveway-concrete-cleaning",
-    image: "pressure-washing-rig-set-up-at-a-large-home-driveway-project.webp",
-    imageAlt: "Before and after driveway concrete cleaning on a Lowcountry home",
+    image: "garage-driveway-freshly-pressure-washed.webp",
+    imageAlt: "Concrete garage driveway freshly pressure washed, still wet from the rinse",
     metaTitle: "How Often to Clean Your Driveway in the Lowcountry",
     metaDescription:
       "Most Lowcountry driveways need cleaning once a year, shaded ones twice. Learn the signs your concrete is due and why mildew here grows back so fast.",
@@ -460,18 +477,19 @@ export const posts: BlogPost[] = [
       "The black streaks on Lowcountry roofs are a living algae called gloeocapsa magma. It spreads, it feeds on your shingles, and pressure washing makes it worse. Here is the real fix.",
     date: "2026-07-01",
     dateLabel: "July 1, 2026",
+    updated: "2026-12-07",
     service: "Roof Cleaning",
     serviceSlug: "roof-cleaning",
-    image: "pool-deck-concrete-with-dark-staining-before-cleaning.webp",
-    imageAlt: "Roof with black algae streaks before soft wash roof cleaning",
-    metaTitle: "Black Streaks on Your Roof? It's Alive. | No BS Power Wash",
+    image: "metal-roof-with-grime-streaks-being-treated-during-a-roof-cleaning.webp",
+    imageAlt: "Metal roof with dark grime streaks being treated during a low-pressure roof cleaning",
+    metaTitle: "Black Streaks on Your Roof? It's Alive.",
     metaDescription:
       "Black roof streaks in Bluffton and Hilton Head are gloeocapsa magma, a living algae. Learn why it spreads, why pressure washing fails, and the right fix.",
     readTime: "6 min read",
     body: [
       {
         type: "p",
-        text: "The direct answer: the black streaks running down your roof are not dirt, soot, or shingle wear. They are colonies of a living algae called gloeocapsa magma, and the correct fix is a low-pressure soft wash treatment that kills it. Pressure washing a roof is the one thing you should never do.",
+        text: "The direct answer: the black streaks running down your roof are not dirt, soot, or shingle wear. They are colonies of Gloeocapsa magma, a type of cyanobacteria commonly called roof algae, and the correct fix is a low-pressure soft wash treatment that kills it. Pressure washing a roof is the one thing you should never do.",
       },
       {
         type: "p",
@@ -480,7 +498,7 @@ export const posts: BlogPost[] = [
       { type: "h2", text: "What Gloeocapsa Magma Actually Is" },
       {
         type: "p",
-        text: "Gloeocapsa magma is a type of cyanobacteria, an airborne algae that lands on roofs and takes root. It feeds on the limestone filler used in modern asphalt shingles, which means your roof is literally its food source. The dark color is not the algae itself but the black protective coating it develops to shield itself from UV light. That is why the streaks are darkest where colonies are oldest. Left alone, it spreads across the roof, holds moisture against the shingles, and shortens the roof's life. It also traps heat, which can nudge cooling costs up in summer.",
+        text: "Gloeocapsa magma is a type of cyanobacteria, commonly called roof algae, spread by airborne spores that land on roofs and take hold. It is widely linked to the limestone filler in asphalt shingles. The dark color comes from a protective coating the organism builds to shield itself from UV light, which is why the streaks are darkest where colonies are oldest. Left alone, it spreads across the roof and holds moisture against the shingles. The [Asphalt Roofing Manufacturers Association](https://www.asphaltroofing.org/algae-discoloration-of-roofs/) warns against using a pressure washer on roof algae, because high pressure can damage asphalt shingles.",
       },
       { type: "h2", text: "Why the Lowcountry Is Ground Zero" },
       {
@@ -531,8 +549,8 @@ export const posts: BlogPost[] = [
     dateLabel: "June 24, 2026",
     service: "Soft Washing",
     serviceSlug: "soft-washing",
-    image: "curving-paver-walkway-light-tan-and-clean-after-washing.webp",
-    imageAlt: "Soft washing equipment treating a Lowcountry home exterior",
+    image: "white-metal-roof-being-soft-washed.webp",
+    imageAlt: "White metal roof being soft washed at low pressure, the method used on surfaces that cannot take a blast",
     metaTitle: "Soft Wash vs. Pressure Wash: The Real Difference",
     metaDescription:
       "Soft washing kills algae with chemistry at low pressure. Pressure washing uses force for hard surfaces. Which does your Bluffton home need? Here's the answer.",
@@ -599,11 +617,12 @@ export const posts: BlogPost[] = [
       "The green film on Bluffton and Hilton Head siding is living algae, and our humidity feeds it year-round. Pressure washing it spreads the problem. Here is what actually works.",
     date: "2026-06-17",
     dateLabel: "June 17, 2026",
+    updated: "2026-12-07",
     service: "House Washing",
     serviceSlug: "house-washing",
-    image: "metal-roof-with-grime-streaks-being-treated-during-a-roof-cleaning.webp",
-    imageAlt: "Green algae on siding before a soft wash house washing treatment",
-    metaTitle: "Why Lowcountry Homes Turn Green | No BS Power Wash",
+    image: "vinyl-siding-with-heavy-green-algae-before-a-soft-wash.webp",
+    imageAlt: "Vinyl siding coated in heavy green algae before a soft wash",
+    metaTitle: "Why Lowcountry Homes Turn Green",
     metaDescription:
       "Green siding in Bluffton or Hilton Head is living algae fed by humidity and shade. Why pressure washing makes it worse and how soft washing fixes it.",
     readTime: "6 min read",
@@ -649,7 +668,7 @@ export const posts: BlogPost[] = [
       { type: "h2", text: "What You Can Do Between Washes" },
       {
         type: "p",
-        text: "You cannot stop the spores, but you can make your house a worse place for them. Trim shrubs and branches back from the walls so air and sun reach the siding. Aim sprinklers away from the house. Keep gutters clear so overflow does not streak dirty water down the walls. And wash on a schedule, once a year for most Lowcountry homes, rather than waiting until the green is visible from the street. Maintaining clean siding is faster, cheaper, and easier on your house than rescuing it.",
+        text: "You cannot stop the spores, but you can make your house a worse place for them. Trim shrubs and branches back from the walls so air and sun reach the siding. Aim sprinklers away from the house. Keep gutters clear so overflow does not streak dirty water down the walls. And wash on a schedule, every year or two, and every year for shaded or waterfront homes, rather than waiting until the green is visible from the street. Maintaining clean siding is faster, cheaper, and easier on your house than rescuing it.",
       },
       {
         type: "p",
@@ -658,6 +677,11 @@ export const posts: BlogPost[] = [
     ],
   },
 ];
+
+// New insight articles live in lib/data/posts/ so each topic cluster stays editable on its own.
+export const posts: BlogPost[] = [...corePosts, ...guidePosts, ...localPosts, ...surfacePosts].sort((a, b) =>
+  a.date === b.date ? a.title.localeCompare(b.title) : b.date.localeCompare(a.date),
+);
 
 export function getPost(slug: string) {
   return posts.find((p) => p.slug === slug);

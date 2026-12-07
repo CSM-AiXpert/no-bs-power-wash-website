@@ -1,3 +1,7 @@
+/* Layer order: the scrollcraft engine sits above Tailwind's base but below
+   utilities, so its resets can never override a utility class. */
+@layer theme, base, scrollcraft, components, utilities;
+@import "./scrollcraft.css" layer(scrollcraft);
 @import "tailwindcss";
 
 @theme {
@@ -5,12 +9,14 @@
   --color-coal: #0b0e12;
   --color-slate-deep: #11151b;
   --color-line: #1e242c;
-  --color-chrome: #c7ced8;
-  --color-mist: #8b95a3;
+  --color-chrome: #d2d9e3;
+  --color-mist: #aab5c4;
   --color-electric: #2ea8ff;
   --color-electric-deep: #0b6fd6;
   --color-signal: #f42a1e;
   --color-signal-deep: #b71a10;
+  /* Brand red tuned for small text on dark glass (>= 4.5:1). */
+  --color-signal-ink: #ff6457;
   --font-display: var(--font-mulish), system-ui, sans-serif;
   --font-hero: var(--font-barlow), var(--font-mulish), system-ui, sans-serif;
   --font-body: var(--font-mulish), system-ui, sans-serif;
@@ -19,6 +25,19 @@
 
 :root {
   color-scheme: dark;
+  /* scrollcraft tokens, themed to the No BS brand */
+  --sc-canvas: #05070a;
+  --sc-surface: #0b0e12;
+  --sc-ink: #eef2f6;
+  --sc-ink-soft: #aab5c4;
+  --sc-accent: #2ea8ff;
+  --sc-accent-ink: #05070a;
+  --sc-font-display: var(--font-barlow), var(--font-mulish), system-ui, sans-serif;
+  --sc-font-text: var(--font-mulish), system-ui, sans-serif;
+  --sc-font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  accent-color: var(--color-electric);
+  caret-color: var(--color-electric);
 }
 
 html {
@@ -29,9 +48,12 @@ body {
   background: transparent;
   color: #eef2f6;
   font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  letter-spacing: normal;
   -webkit-font-smoothing: antialiased;
   padding-bottom: 46px;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 ::selection {
@@ -45,7 +67,7 @@ body {
 .font-hero {
   font-family: var(--font-hero);
   font-weight: 900;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
   text-transform: uppercase;
   font-stretch: condensed;
 }
@@ -53,58 +75,290 @@ body {
   font-family: var(--font-mono);
 }
 
-/* ------- Liquid glass system (iOS-style floating cards over the global shader) ------- */
-.glass {
-  background: linear-gradient(150deg, rgba(255,255,255,0.055), rgba(255,255,255,0.018) 45%, rgba(46,168,255,0.035));
-  -webkit-backdrop-filter: blur(16px) saturate(1.3);
-  backdrop-filter: blur(16px) saturate(1.3);
-  border: 2px solid rgba(150,205,255,0.28);
-  box-shadow: 0 18px 50px -18px rgba(0,0,0,0.58), inset 0 1px 0 rgba(255,255,255,0.08);
+@layer components {
+/* ======================================================================
+   Liquid glass
+   Every card, tile, button, bar and panel floats over the live wash slab.
+   Layers: tint + specular bloom + sheen (background), backdrop blur and
+   saturation (the refraction), a gradient rim that catches light on the
+   upper-left lip, inset lip shadows, an offset ground shadow, and a
+   pointer-following highlight (--mx/--my, set by GlassLight).
+   ====================================================================== */
+.glass,
+.glass-deep,
+.glass-clear,
+.glass-blue,
+.glass-red,
+.btn-primary,
+.btn-glass,
+.btn-red {
+  --g-tint: 14 20 28;
+  --g-alpha: 0.24;
+  --g-blur: 16px;
+  --g-bright: 0.86;
+  --g-rim: 150 205 255;
+  --g-rim-alpha: 0.32;
+  --g-bloom: 0.09;
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(130% 80% at 14% -8%, rgb(255 255 255 / var(--g-bloom)), transparent 52%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.01) 42%, rgb(255 255 255 / 0) 100%),
+    rgb(var(--g-tint) / var(--g-alpha));
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(175%) brightness(var(--g-bright));
+  backdrop-filter: blur(var(--g-blur)) saturate(175%) brightness(var(--g-bright));
+  border: 1px solid rgb(255 255 255 / 0.06);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 -1px 0 rgb(0 0 0 / 0.32),
+    0 2px 4px rgb(2 6 12 / 0.32),
+    0 22px 48px -22px rgb(2 6 12 / 0.88);
 }
-.glass-deep {
-  background: linear-gradient(160deg, rgba(5,8,12,0.60), rgba(5,8,12,0.38));
-  -webkit-backdrop-filter: blur(20px) saturate(1.22);
-  backdrop-filter: blur(20px) saturate(1.22);
-  border: 2px solid rgba(150,205,255,0.22);
-  box-shadow: 0 24px 60px -20px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.06);
+/* refractive rim: a hairline that is bright on the lit lip and fades around */
+.glass::before,
+.glass-deep::before,
+.glass-clear::before,
+.glass-blue::before,
+.glass-red::before,
+.btn-primary::before,
+.btn-glass::before,
+.btn-red::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    140deg,
+    rgb(255 255 255 / 0.6),
+    rgb(255 255 255 / 0.1) 30%,
+    rgb(255 255 255 / 0.03) 58%,
+    rgb(var(--g-rim) / var(--g-rim-alpha))
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  transition: opacity 220ms var(--ease-out);
 }
-.glass-red {
-  background: linear-gradient(150deg, rgba(244,42,30,0.10), rgba(244,42,30,0.03) 50%, rgba(46,168,255,0.04));
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  border: 2px solid rgba(244,42,30,0.42);
-}
-.glass-blue {
-  background: linear-gradient(150deg, rgba(46,168,255,0.11), rgba(46,168,255,0.03) 50%, rgba(255,255,255,0.02));
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  border: 2px solid rgba(46,168,255,0.46);
+/* pointer-following specular highlight */
+.glass::after,
+.glass-deep::after,
+.glass-clear::after,
+.glass-blue::after,
+.glass-red::after,
+.btn-primary::after,
+.btn-glass::after,
+.btn-red::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    22rem 22rem at calc(var(--mx, 0.3) * 100%) calc(var(--my, 0) * 100%),
+    rgb(255 255 255 / 0.1),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 320ms var(--ease-out);
 }
 
-/* floating band: full-width section rendered as an inset floating card */
+.glass-deep {
+  --g-tint: 8 12 18;
+  --g-alpha: 0.42;
+  --g-blur: 22px;
+  --g-bright: 0.8;
+  --g-bloom: 0.06;
+}
+/* Almost clear: the streams stay visible underneath (footer, bars). */
+.glass-clear {
+  --g-tint: 6 10 16;
+  --g-alpha: 0.14;
+  --g-blur: 5px;
+  --g-bright: 0.82;
+  --g-bloom: 0.05;
+  --g-rim-alpha: 0.22;
+}
+.glass-blue {
+  --g-tint: 11 111 214;
+  --g-alpha: 0.2;
+  --g-rim: 46 168 255;
+  --g-rim-alpha: 0.7;
+}
+.glass-red {
+  --g-tint: 183 26 16;
+  --g-alpha: 0.2;
+  --g-rim: 244 42 30;
+  --g-rim-alpha: 0.7;
+}
+
+/* Interactive glass: lift, brighter rim, light follows the pointer */
+a.glass, a.glass-blue, a.glass-red, button.glass,
+.btn-primary, .btn-glass, .btn-red {
+  transition:
+    transform 220ms var(--ease-out),
+    box-shadow 220ms var(--ease-out),
+    background-color 220ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  a.glass:hover, a.glass-blue:hover, a.glass-red:hover, button.glass:hover,
+  .btn-primary:hover, .btn-glass:hover, .btn-red:hover {
+    --g-rim-alpha: 0.95;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      inset 0 -1px 0 rgb(0 0 0 / 0.32),
+      0 4px 8px rgb(2 6 12 / 0.34),
+      0 28px 56px -22px rgb(2 6 12 / 0.92);
+  }
+  .glass:hover::after, .glass-deep:hover::after, .glass-blue:hover::after,
+  .glass-red:hover::after, .btn-primary:hover::after, .btn-glass:hover::after,
+  .btn-red:hover::after {
+    opacity: 1;
+  }
+  .lift:hover { transform: translateY(-3px); }
+}
+.lift { transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out); }
+
+/* Large floating band: a full-width section as an inset glass slab */
 .band {
   margin-inline: clamp(0.75rem, 3vw, 2.5rem);
   border-radius: 1.75rem;
 }
 
-/* red accent utilities */
+/* ---------------------------------------------------------------- buttons */
+.btn-primary,
+.btn-glass,
+.btn-red {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.875rem 1.75rem;
+  border-radius: 0.9rem;
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.2;
+  color: #fff;
+  text-align: center;
+  cursor: pointer;
+}
+/* Primary action: deep electric glass, white type (>= 4.5:1 over any frame) */
+.btn-primary {
+  --g-tint: 9 98 196;
+  --g-alpha: 0.68;
+  --g-blur: 14px;
+  --g-bright: 0.8;
+  --g-rim: 120 200 255;
+  --g-rim-alpha: 0.85;
+  --g-bloom: 0.2;
+}
+.btn-glass {
+  --g-tint: 12 18 26;
+  --g-alpha: 0.42;
+  --g-blur: 14px;
+  --g-bright: 0.78;
+}
+.btn-red {
+  --g-tint: 168 24 14;
+  --g-alpha: 0.6;
+  --g-blur: 14px;
+  --g-bright: 0.8;
+  --g-rim: 255 120 108;
+  --g-rim-alpha: 0.8;
+  --g-bloom: 0.16;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover { --g-alpha: 0.8; transform: translateY(-1px); }
+  .btn-glass:hover { --g-alpha: 0.52; transform: translateY(-1px); }
+  .btn-red:hover { --g-alpha: 0.72; transform: translateY(-1px); }
+}
+.btn-primary:active, .btn-glass:active, .btn-red:active {
+  transform: translateY(1px) scale(0.98);
+}
+.btn-sm {
+  min-height: 2.5rem;
+  padding: 0.55rem 1rem;
+  font-size: 0.875rem;
+  border-radius: 0.75rem;
+}
+
+/* ------------------------------------------------------------ type ink */
+/* One eyebrow style: brand red, solid (never gradient text). */
 .eyebrow {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.28em;
+  letter-spacing: 0.26em;
   text-transform: uppercase;
-  background: linear-gradient(90deg, var(--color-signal), var(--color-electric));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--color-signal-ink);
 }
-.glow-red { box-shadow: 0 0 44px -6px rgba(244,42,30,0.45); }
-.glow-blue { box-shadow: 0 0 44px -6px rgba(46,168,255,0.45); }
+/* Type set straight on the moving slab gets an offset shadow, never a halo. */
+.on-slab {
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.35), 0 6px 22px rgb(2 6 12 / 0.7);
+}
+/* Functional scrim behind hero copy only (not full frame). */
+.hero-scrim {
+  background: radial-gradient(56% 58% at 24% 54%, rgb(5 7 10 / 0.42) 0%, rgb(5 7 10 / 0.16) 50%, rgb(5 7 10 / 0) 76%);
+}
 
-/* card hover lift */
-.lift { transition: transform 0.25s cubic-bezier(0.22,1,0.36,1), border-color 0.2s, box-shadow 0.25s; }
-.lift:hover { transform: translateY(-4px); box-shadow: 0 26px 60px -18px rgba(0,0,0,0.75), 0 0 40px -12px rgba(46,168,255,0.35); }
+/* ------------------------------------------------------------ bars */
+/* Full-width glass for the nav and the community ticker. Kept off the
+   element that holds dropdowns (see Nav) so menus get their own blur. */
+.bar-glass {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0) 70%),
+    rgb(6 10 16 / var(--bar-alpha, 0.34));
+  -webkit-backdrop-filter: blur(var(--bar-blur, 14px)) saturate(170%) brightness(var(--bar-bright, 0.84));
+  backdrop-filter: blur(var(--bar-blur, 14px)) saturate(170%) brightness(var(--bar-bright, 0.84));
+  box-shadow:
+    inset 0 -1px 0 rgb(255 255 255 / 0.08),
+    0 12px 30px -20px rgb(2 6 12 / 0.9);
+}
+.bar-glass--top {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 -12px 30px -20px rgb(2 6 12 / 0.9);
+}
+
+/* ------------------------------------------------------------ chips */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.62rem;
+  border-radius: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #fff;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0)),
+    rgb(6 9 14 / 0.6);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 4px 12px -4px rgb(2 6 12 / 0.7);
+}
+.chip::before {
+  content: "";
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 999px;
+  background: var(--chip, var(--color-electric));
+}
+.chip-red { --chip: var(--color-signal); }
+.chip-plain::before { display: none; }
+
+}
 
 /* focus visibility */
 a:focus-visible,
@@ -112,10 +366,185 @@ button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible,
+summary:focus-visible,
 [role="slider"]:focus-visible {
   outline: 2px solid var(--color-electric);
   outline-offset: 3px;
-  border-radius: 4px;
+}
+
+/* ======================================================================
+   scrollcraft integration
+   ====================================================================== */
+@layer components {
+  /* Without JS (or before the engine mounts) every reveal is simply visible.
+     :where() keeps specificity low so hover lifts still apply. */
+  :where(html:not(.sc-ready)) [data-sc-in],
+  :where(html:not(.sc-ready)) [data-sc-stagger] > *,
+  :where(html:not(.sc-ready)) [data-sc-cue] {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Reveal targets are often glass cards that also transition on hover. The
+   engine's opacity/transform transition and the card's own hover transitions
+   are merged here so neither cancels the other. (Reveals sit ON the glass
+   element, never on a wrapper: a fading wrapper becomes a backdrop root and
+   the blur would pop in at the end of the fade.) */
+[data-sc-in],
+[data-sc-stagger] > * {
+  transition:
+    opacity 620ms var(--ease-out),
+    transform 620ms var(--ease-out),
+    box-shadow 220ms var(--ease-out),
+    background-color 220ms var(--ease-out),
+    border-color 220ms var(--ease-out);
+  /* Stagger delays only the entrance, never the hover response. */
+  transition-delay: var(--sc-d, 0ms), var(--sc-d, 0ms), 0ms, 0ms, 0ms;
+}
+/* Revealed cards answer hover at UI speed, not entrance speed. */
+.lift.sc-in { transition-duration: 620ms, 240ms, 220ms, 220ms, 220ms; }
+/* A staggered parent never fades itself (it would become a backdrop root and
+   drop the blur from every glass child); only its children enter. */
+[data-sc-stagger][data-sc-in] { opacity: 1 !important; transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  [data-sc-in],
+  [data-sc-stagger] > * {
+    transform: none !important;
+    transition: opacity 220ms linear;
+  }
+}
+/* The wash act: under reduced motion it becomes an ordinary section with a
+   draggable before/after, never a pinned stage with nothing moving. */
+.wash-still { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  /* Stage stays sticky (so the engine's pin check passes) but with no travel
+     it never moves: an ordinary section. */
+  .wash-act { height: auto !important; }
+  .wash-act > .sc-stage, .wash-act > [data-sc-stage] { height: auto; }
+  .wash-live { display: none; }
+  .wash-still { display: block; }
+  /* The process rail becomes a swipeable row with no dead scroll. */
+  [data-sc-act="pan"] { height: auto !important; }
+  [data-sc-act="pan"] > .sc-stage { height: auto; padding-block: 4rem; }
+}
+/* ---------------------------------------------------------------------------
+   Act 1, hero to services (components/sections/HeroDeck.tsx)
+   Base styles are the plain page: hero, then a services grid. The pinned
+   choreography only switches on once the engine has pinned the act, motion
+   is allowed and the screen is tall enough to hold all six cards.
+   Every transform is computed from the engine's --sc-p, so it scrubs both
+   ways and never runs on a timer.
+   --------------------------------------------------------------------------- */
+.hd-deck { padding-block: 1rem 6rem; }
+.hd-photo { aspect-ratio: 16 / 10; }
+@media (prefers-reduced-motion: no-preference) and (min-height: 600px) {
+  .hd-act.sc-act--pinned { --p: var(--sc-p, 0); }
+  .hd-act.sc-act--pinned .hd-hero { position: absolute; inset: 0; }
+  .hd-act.sc-act--pinned .hd-deck {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    padding: calc(4rem + clamp(0.75rem, 2.6vh, 2rem)) 0 calc(46px + clamp(0.75rem, 2.6vh, 2rem));
+  }
+  .hd-act.sc-act--pinned .hd-deck-in {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-height: 100%;
+  }
+  .hd-act.sc-act--pinned .hd-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 46rem;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+  .hd-act.sc-act--pinned .hd-photo { aspect-ratio: auto; flex: 1 1 0; min-height: 0; }
+
+  /* the split: headline exits left, emblem exits right */
+  .hd-act.sc-act--pinned :is(.hd-copy, .hd-emblem, .hd-scrim) {
+    --k: clamp(0, var(--p) / 0.26, 1);
+    --e: calc(var(--k) * var(--k) * (3 - 2 * var(--k)));
+  }
+  .hd-act.sc-act--pinned .hd-copy { transform: translate3d(calc(var(--e) * -100vw), 0, 0); }
+  .hd-act.sc-act--pinned .hd-emblem { transform: translate3d(calc(var(--e) * 100vw), 0, 0); }
+  .hd-act.sc-act--pinned .hd-scrim { opacity: calc(1 - var(--e)); }
+
+  /* the heading settles in as the stage clears */
+  .hd-act.sc-act--pinned .hd-head {
+    --k: clamp(0, (var(--p) - 0.1) / 0.14, 1);
+    --e: calc(var(--k) * var(--k) * (3 - 2 * var(--k)));
+    opacity: var(--e);
+    transform: translate3d(0, calc((1 - var(--e)) * 2.5rem), 0);
+  }
+
+  /* the deal: each card rises from below the frame, turning as it comes,
+     and lands square in its slot (ease-out, so it decelerates into place) */
+  .hd-act.sc-act--pinned .hd-card {
+    --k: clamp(0, (var(--p) - (0.16 + var(--i) * 0.08)) / 0.18, 1);
+    --e: calc(1 - (1 - var(--k)) * (1 - var(--k)) * (1 - var(--k)));
+    transform:
+      translate3d(0, calc((1 - var(--e)) * 92vh), 0)
+      rotate(calc((1 - var(--e)) * var(--r) * 7deg))
+      scale(calc(0.9 + 0.1 * var(--e)));
+    transform-origin: 50% 100%;
+  }
+  /* the tagline and surface lines only where the frame is tall enough
+     that the photos keep their room */
+  .hd-act.sc-act--pinned :is(.hd-tag, .hd-surf) { display: none; }
+}
+/* below lg the grid runs to the right edge, where the Ask No BS button
+   (76px, 134px up from the bottom) would sit on the last tile */
+@media (prefers-reduced-motion: no-preference) and (min-height: 600px) and (max-width: 1023px) {
+  .hd-act.sc-act--pinned .hd-deck { padding-bottom: calc(46px + 6rem); }
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 760px) and (min-width: 1024px) {
+  .hd-act.sc-act--pinned .hd-tag { display: -webkit-box; }
+  .hd-act.sc-act--pinned .hd-surf { display: block; }
+}
+@media (prefers-reduced-motion: reduce), (max-height: 599px) {
+  /* an ordinary section: the stage stays sticky for the engine but never moves */
+  .hd-act { height: auto !important; }
+  .hd-act > .sc-stage { height: auto; }
+}
+
+/* Before the engine runs (or with no JS at all) the wash is the still
+   before/after, never an empty stage. */
+html:not(.sc-ready) .wash-live { display: none; }
+html:not(.sc-ready) .wash-still { display: block; }
+/* No WebGL2: the same still version, so nobody scrolls through a dead pin. */
+.wash-act.wash-fallback { height: auto !important; }
+.wash-fallback > [data-sc-stage] { height: auto; }
+.wash-fallback .wash-live { display: none; }
+.wash-fallback .wash-still { display: block; }
+@media (max-width: 640px) {
+  .glass, .glass-deep, .btn-primary, .btn-glass, .btn-red { --g-blur: 12px; }
+}
+
+
+/* ------- Global kinetic background (components/webgl/PowerWashBackground) ------- */
+.pw-stage {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 100vh;
+  height: 100lvh;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Matches the slab's resting state so the shader fades in without a pop. */
+.pw-fallback {
+  background:
+    radial-gradient(60% 55% at 76% 34%, rgba(46, 168, 255, 0.12) 0%, rgba(46, 168, 255, 0) 70%),
+    radial-gradient(140% 100% at 52% 50%, #1a2029 0%, #141920 55%, #0d1015 100%);
+}
+.pw-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 1.1s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 /* prose-ish article typography */
@@ -144,6 +573,117 @@ select:focus-visible,
 }
 .article-body strong {
   color: #fff;
+}
+.article-body h2 {
+  scroll-margin-top: 6rem;
+}
+.article-body h3 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-top: 1.75rem;
+  margin-bottom: 0.6rem;
+  color: #fff;
+}
+.article-body ol {
+  color: #c2cad4;
+  line-height: 1.75;
+  margin: 0 0 1.2rem 1.4rem;
+  list-style: decimal;
+}
+.article-body ol li::marker {
+  color: var(--color-electric);
+  font-weight: 700;
+}
+.answer-box,
+.callout-box {
+  margin: 0 0 1.6rem;
+  border-radius: 1rem;
+  padding: 1.15rem 1.35rem 0.35rem;
+  border: 2px solid rgba(46, 168, 255, 0.45);
+  background: rgba(46, 168, 255, 0.09);
+}
+.callout-box {
+  border-color: rgba(244, 42, 30, 0.5);
+  background: rgba(244, 42, 30, 0.08);
+}
+.answer-label,
+.callout-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7cc8ff !important;
+  margin-bottom: 0.45rem !important;
+}
+.callout-title {
+  color: var(--color-signal-ink) !important;
+}
+.answer-box p:last-child,
+.callout-box p:last-child {
+  color: #e6ebf0;
+}
+.table-wrap {
+  margin: 0.5rem 0 1.6rem;
+  overflow-x: auto;
+  border-radius: 1rem;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+}
+.table-wrap:focus-visible {
+  outline: 2px solid var(--color-electric);
+  outline-offset: 2px;
+}
+.article-body table,
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  color: #c2cad4;
+}
+.article-body caption,
+.data-table caption {
+  caption-side: top;
+  text-align: left;
+  padding: 0.85rem 1rem 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: #fff;
+}
+.article-body th,
+.article-body td,
+.data-table th,
+.data-table td {
+  padding: 0.7rem 1rem;
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  line-height: 1.5;
+}
+.article-body thead th,
+.data-table thead th {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7cc8ff;
+  background: rgba(255, 255, 255, 0.04);
+}
+.article-body tbody th,
+.data-table tbody th {
+  color: #fff;
+  font-weight: 700;
+}
+.article-figure {
+  margin: 0.75rem 0 1.75rem;
+}
+.article-figure figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  color: #8f9aa7;
+  line-height: 1.5;
+}
+.faq-item + .faq-item {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -211,9 +751,7 @@ select:focus-visible,
 .ask-nobs-fab:hover::before {
   border-color: rgba(139,216,255,.75);
 }
-.ask-nobs-fab::after,
-.glow-blue::after,
-.glass:not(:has(img))::after {
+.ask-nobs-fab::after {
   content: "";
   position: absolute;
   top: 0;
@@ -225,8 +763,6 @@ select:focus-visible,
   animation: nobs-shimmer 3.6s ease-in-out infinite;
   pointer-events: none;
 }
-.glow-blue,
-.glass:not(:has(img)) { position: relative; overflow: hidden; }
 @keyframes nobs-shimmer {
   0%, 24% { transform: translateX(0); opacity: 0; }
   35% { opacity: 1; }
