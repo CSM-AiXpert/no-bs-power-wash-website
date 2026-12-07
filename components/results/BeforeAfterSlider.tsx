@@ -40,12 +40,13 @@ export default function BeforeAfterSlider({
   };
 
   return (
-    <figure className="group">
+    <figure className="glass group rounded-2xl p-2">
       <div
         ref={trackRef}
         role="slider"
         aria-label={`Before and after comparison: ${title}`}
         aria-valuenow={Math.round(pos)}
+        aria-valuetext={`${Math.round(pos)}% before`}
         aria-valuemin={0}
         aria-valuemax={100}
         tabIndex={0}
@@ -54,24 +55,27 @@ export default function BeforeAfterSlider({
         onKeyDown={(e) => {
           if (e.key === "ArrowLeft") setPos((p) => Math.max(0, p - 4));
           if (e.key === "ArrowRight") setPos((p) => Math.min(100, p + 4));
+          if (e.key === "Home") setPos(0);
+          if (e.key === "End") setPos(100);
         }}
-        className="relative aspect-[4/3] w-full cursor-ew-resize touch-none select-none overflow-hidden rounded-xl border-2 border-[rgba(150,205,255,0.34)] bg-[#07101c]/35 shadow-[0_16px_45px_rgba(0,0,0,.3)]"
+        className="relative z-[2] aspect-[4/3] w-full cursor-ew-resize touch-none select-none overflow-hidden rounded-xl bg-ink/40"
       >
-        <Image draggable={false} src={`/results/${after}`} alt={afterAlt} fill sizes="(max-width: 768px) calc(100vw - 32px), (max-width: 1280px) 45vw, 400px" quality={62} className="pointer-events-none object-cover [filter:brightness(1.13)_contrast(1.08)_saturate(1.10)] [mix-blend-mode:normal]" />
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ width: `${pos}%` }}>
-          <Image draggable={false} src={`/results/${before}`} alt={beforeAlt} fill sizes="(max-width: 768px) calc(100vw - 32px), (max-width: 1280px) 45vw, 400px" quality={62} className="pointer-events-none object-cover [filter:none] [mix-blend-mode:normal]" style={{ width: trackRef.current?.clientWidth || "100%", maxWidth: "none" }} />
+        <Image draggable={false} src={`/results/${after}`} alt={afterAlt} fill sizes="(max-width: 768px) calc(100vw - 48px), (max-width: 1280px) 45vw, 400px" quality={62} className="pointer-events-none object-cover" />
+        {/* Before sits on top, clipped (not resized) so both frames stay registered */}
+        <div className="pointer-events-none absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
+          <Image draggable={false} src={`/results/${before}`} alt={beforeAlt} fill sizes="(max-width: 768px) calc(100vw - 48px), (max-width: 1280px) 45vw, 400px" quality={62} className="pointer-events-none object-cover" />
         </div>
-        {/* divider */}
+        {/* divider + glass knob */}
         <div className="pointer-events-none absolute inset-y-0 z-10" style={{ left: `${pos}%` }} aria-hidden="true">
-          <div className="absolute inset-y-0 -left-px w-0.5 bg-electric shadow-[0_0_18px_rgba(46,168,255,0.8)]" />
-          <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-electric bg-ink/90 px-2.5 py-2 text-[10px] font-bold tracking-widest text-electric shadow-[0_0_16px_rgba(46,168,255,.65)]">
-            <span>&larr; &rarr;</span>
+          <div className="absolute inset-y-0 -left-px w-0.5 bg-white/90 shadow-[0_0_0_1px_rgba(5,7,10,0.35)]" />
+          <div className="chip chip-plain absolute top-1/2 h-11 w-11 -translate-x-1/2 -translate-y-1/2 justify-center rounded-full p-0 text-sm tracking-normal">
+            <span>&#8596;</span>
           </div>
         </div>
-        <span className="absolute left-3 top-3 rounded bg-ink/80 px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-mist">Before</span>
-        <span className="absolute right-3 top-3 rounded bg-electric/90 px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-ink">After</span>
+        <span className="chip chip-red absolute left-3 top-3">Before</span>
+        <span className="chip absolute right-3 top-3">After</span>
       </div>
-      <figcaption className="mt-3 inline-block rounded bg-ink/90 px-2 py-1 text-sm font-medium text-chrome">{title}</figcaption>
+      <figcaption className="relative z-[2] px-2 pb-1.5 pt-3 text-sm font-semibold text-white">{title}</figcaption>
     </figure>
   );
 }
