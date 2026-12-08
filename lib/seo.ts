@@ -30,7 +30,7 @@ export function pageMeta({
   title,
   description,
   path,
-  image = "/social-share.webp",
+  image = "/social-share.jpg",
   imageAlt,
   type = "website",
   publishedTime,

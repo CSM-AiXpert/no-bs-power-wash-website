@@ -34,13 +34,13 @@ export const metadata: Metadata = {
     url: site.url,
     type: "website",
     locale: "en_US",
-    images: [{ url: "/social-share.webp", width: 1200, height: 630, alt: "No BS Power Wash: No Games. Just Clean." }],
+    images: [{ url: "/social-share.jpg", width: 1200, height: 630, type: "image/jpeg", alt: "No BS Power Wash: No Games. Just Clean. Pressure washer streams cutting clean paths across dark concrete, with the No BS emblem." }],
   },
   twitter: {
     card: "summary_large_image",
     title: "No BS Power Wash | No Games. Just Clean.",
     description: "Pressure washing and soft washing across the South Carolina Lowcountry.",
-    images: ["/social-share.webp"],
+    images: ["/social-share.jpg"],
   },
 };
 
@@ -57,7 +57,7 @@ const localBusinessSchema = {
   telephone: "+1-843-321-9345",
   email: site.email,
   logo: `${site.url}/brand/nobs-logo.webp`,
-  image: [`${site.url}/social-share.webp`, `${site.url}/results/clean-bright-vinyl-siding-after-a-house-wash.webp`],
+  image: [`${site.url}/social-share.jpg`, `${site.url}/results/clean-bright-vinyl-siding-after-a-house-wash.webp`],
   founder: { "@type": "Person", name: site.owner, jobTitle: "Owner" },
   address: { "@type": "PostalAddress", addressLocality: "Bluffton", addressRegion: "SC", addressCountry: "US" },
   areaServed: locations.map((l) => ({

@@ -22,7 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   });
 
   return [
-    page("", 1, "monthly", [`${base}/brand/nobs-logo.webp`, `${base}/social-share.webp`]),
+    page("", 1, "monthly", [`${base}/brand/nobs-logo.webp`, `${base}/social-share.jpg`]),
     page("/services", 0.9),
     ...services.map((s) => page(`/services/${s.slug}`, 0.85, "monthly", s.images.map((i) => `${base}/results/${i}`))),
     page("/service-areas", 0.8),
