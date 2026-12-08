@@ -6,6 +6,7 @@ import { Award, Check, Gift, MapPin } from "lucide-react";
 import CTABand from "@/components/layout/CTABand";
 import PageHero from "@/components/layout/PageHero";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
+import DroneClip from "@/components/ui/DroneClip";
 import { site } from "@/lib/data/site";
 import { services } from "@/lib/data/services";
 import { locations } from "@/lib/data/locations";
@@ -69,7 +70,7 @@ export default function AboutPage() {
               width={1024}
               height={1024}
               sizes="(max-width: 1024px) 80vw, 380px"
-              className="mx-auto w-full max-w-sm drop-shadow-[0_28px_40px_rgba(2,6,12,0.75)]"
+              className="mx-auto w-full max-w-[16rem] drop-shadow-[0_28px_40px_rgba(2,6,12,0.75)] sm:max-w-xs lg:max-w-[15rem]"
             />
             <a
               href="https://nextdoor.com/pages/no-bs-power-washing-bluffton-sc/"
@@ -83,6 +84,9 @@ export default function AboutPage() {
                 <span className="block text-sm text-chrome">2025 Fave Award on Nextdoor</span>
               </span>
             </a>
+            <div className="relative mx-auto mt-6 aspect-[4/3] max-w-sm overflow-hidden rounded-2xl ring-1 ring-white/10">
+              <DroneClip name="crew-walk" className="absolute inset-0 h-full w-full object-cover" />
+            </div>
           </div>
           <div data-sc-in="" className="glass-deep rounded-2xl p-7 sm:p-10">
             <div className="relative z-[2] space-y-5 text-lg leading-relaxed text-chrome">

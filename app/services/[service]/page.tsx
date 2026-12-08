@@ -8,6 +8,7 @@ import CTABand from "@/components/layout/CTABand";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import BeforeAfterSlider from "@/components/results/BeforeAfterSlider";
 import RichText from "@/components/ui/RichText";
+import ServiceMedia from "@/components/ui/ServiceMedia";
 import { services, getService } from "@/lib/data/services";
 import { pairs } from "@/lib/data/results";
 import { posts } from "@/lib/data/blog";
@@ -86,7 +87,7 @@ export default async function ServicePage({ params }: { params: Promise<{ servic
             <h2 className="mt-3 font-display text-2xl font-extrabold text-white">What is {s.shortName.toLowerCase()}?</h2>
             <p className="mt-4 text-base leading-relaxed text-chrome">{s.answer}</p>
             <div className="relative mt-6 aspect-[4/3] overflow-hidden rounded-xl">
-              <Image src={`/results/${s.images[0]}`} alt={`${s.shortName} result from a No BS Power Wash job`} fill sizes="(max-width: 1024px) 100vw, 440px" className="object-cover" />
+              <ServiceMedia slug={s.slug} src={`/results/${s.images[0]}`} alt={`${s.shortName} result from a No BS Power Wash job`} sizes="(max-width: 1024px) 100vw, 440px" />
             </div>
           </div>
         </div>

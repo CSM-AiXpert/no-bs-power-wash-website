@@ -12,6 +12,22 @@ const iconMap: Record<string, (p: { className?: string }) => React.ReactNode> = 
   google: GoogleIcon,
 };
 
+/* Everything a visitor plans with, separate from the main nav. */
+const planLinks = [
+  { label: "Pricing", href: "/pricing" },
+  { label: "Cleaning Planner", href: "/tools/exterior-cleaning-planner" },
+  { label: "HOAs & Property Managers", href: "/commercial-hoa-property-management" },
+  { label: "FAQ", href: "/faq" },
+];
+
+const legalLinks = [
+  { label: "Privacy", href: "/privacy" },
+  { label: "Terms", href: "/terms" },
+];
+
+const head = "on-slab font-mono text-[0.68rem] font-bold uppercase tracking-[0.22em] text-white";
+const link = "on-slab inline-flex min-h-8 items-center text-sm text-chrome transition-colors duration-150 hover:text-white";
+
 export default function Footer() {
   return (
     /* Almost clear glass: the wash streams stay visible underneath. */
@@ -20,19 +36,24 @@ export default function Footer() {
         <span className="footer-outline-no">NO</span>
         <span className="footer-outline-bs">BS</span>
       </div>
-      <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
-        <div>
+
+      {/* One band: brand and contact bookend three short link columns.
+          Phones get the brand row, then the link columns two-up. */}
+      <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-7 px-5 pb-7 pt-9 sm:px-6 md:grid-cols-[1fr_1.2fr_1fr_1.5fr] md:gap-x-5 md:gap-y-8 lg:grid-cols-[1.35fr_0.8fr_1.05fr_0.95fr_1.15fr] lg:gap-x-8 lg:pt-12">
+        <div className="col-span-2 md:col-span-4 md:flex md:items-end md:justify-between md:gap-8 lg:col-span-1 lg:block">
+          <div>
           <div className="flex items-center gap-3">
-            <Image src="/brand/nobs-logo.webp" alt="No BS Power Wash logo" width={56} height={56} className="h-14 w-auto" />
+            <Image src="/brand/nobs-logo.webp" alt="No BS Power Wash logo" width={48} height={48} className="h-12 w-auto" />
             <div>
-              <p className="on-slab font-display text-base font-extrabold uppercase tracking-wide text-white">{site.name}</p>
-              <p className="on-slab text-xs font-bold uppercase tracking-[0.2em] text-electric">{site.tagline}</p>
+              <p className="on-slab font-display text-[0.95rem] font-extrabold uppercase tracking-wide text-white">{site.name}</p>
+              <p className="on-slab text-[0.68rem] font-bold uppercase tracking-[0.2em] text-electric">{site.tagline}</p>
             </div>
           </div>
-          <p className="on-slab mt-4 max-w-xs text-sm leading-relaxed text-chrome">
-            Professional pressure washing, power washing, and soft washing for {site.areasLine}.
+          <p className="on-slab mt-3 max-w-xs text-sm leading-relaxed text-chrome">
+            Pressure washing and soft washing for {site.areasLine}.
           </p>
-          <div className="mt-5 flex items-center gap-5">
+          </div>
+          <div className="mt-4 flex shrink-0 items-center gap-3">
             {site.socials.map((s) => {
               const Icon = iconMap[s.icon];
               return (
@@ -44,65 +65,74 @@ export default function Footer() {
             })}
           </div>
         </div>
-        <div>
-          <p className="on-slab font-display text-sm font-extrabold uppercase tracking-widest text-white">Explore</p>
-          <ul className="mt-4 space-y-2">
+
+        <nav aria-label="Footer">
+          <p className={head}>Explore</p>
+          <ul className="mt-3">
             {nav.map((n) => (
-              <li key={n.href}>
-                <Link href={n.href} className="on-slab text-sm text-chrome transition-colors hover:text-white">{n.label}</Link>
-              </li>
+              <li key={n.href}><Link href={n.href} className={link}>{n.label}</Link></li>
             ))}
-            <li><Link href="/service-areas" className="on-slab text-sm text-chrome transition-colors hover:text-white">Service Areas</Link></li>
-            <li><Link href="/pricing" className="on-slab text-sm text-chrome transition-colors hover:text-white">Pricing</Link></li>
-            <li><Link href="/tools/exterior-cleaning-planner" className="on-slab text-sm text-chrome transition-colors hover:text-white">Cleaning Planner</Link></li>
-            <li><Link href="/commercial-hoa-property-management" className="on-slab text-sm text-chrome transition-colors hover:text-white">HOAs &amp; Property Managers</Link></li>
-            <li><Link href="/faq" className="on-slab text-sm text-chrome transition-colors hover:text-white">FAQ</Link></li>
-            <li><Link href="/privacy" className="on-slab text-sm text-chrome transition-colors hover:text-white">Privacy Policy</Link></li>
-            <li><Link href="/terms" className="on-slab text-sm text-chrome transition-colors hover:text-white">Terms &amp; Conditions</Link></li>
           </ul>
-        </div>
-        <div>
-          <p className="on-slab font-display text-sm font-extrabold uppercase tracking-widest text-white">Contact</p>
-          <ul className="mt-4 space-y-3 text-sm">
-            <li>
-              <a href={site.phoneHref} className="on-slab flex items-center gap-2 text-chrome transition-colors hover:text-white">
-                <Phone className="h-4 w-4 text-electric" aria-hidden="true" /> {site.phone} <span className="text-chrome/80">(call or text)</span>
-              </a>
-            </li>
-            <li>
-              <a href={site.emailHref} className="on-slab flex items-center gap-2 text-chrome transition-colors hover:text-white">
-                <Mail className="h-4 w-4 text-electric" aria-hidden="true" /> {site.email}
-              </a>
-            </li>
-          </ul>
-          <Link href="/contact" className="btn-primary btn-sm mt-6">Get a Free Quote</Link>
-        </div>
-      </div>
-      <div className="relative z-10 border-t border-white/10">
-        <nav aria-label="Service areas" className="mx-auto max-w-7xl px-4 py-4 sm:px-6">
-          <p className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs font-semibold uppercase tracking-[0.15em]">
-            {locations.map((l) => (
-              <Link key={l.slug} href={`/service-areas/${l.slug}`} className="on-slab text-chrome transition-colors hover:text-white">
-                {l.shortName}
-              </Link>
-            ))}
-          </p>
         </nav>
+
+        <div>
+          <p className={head}>Plan a clean</p>
+          <ul className="mt-3">
+            {planLinks.map((n) => (
+              <li key={n.href}><Link href={n.href} className={link}>{n.label}</Link></li>
+            ))}
+          </ul>
+        </div>
+
+        <nav aria-label="Service areas" className="col-span-2 md:col-span-1">
+          <p className={head}>
+            <Link href="/service-areas" className="transition-colors duration-150 hover:text-electric">Service areas</Link>
+          </p>
+          <ul className="mt-3 flex flex-wrap gap-x-4 md:block">
+            {locations.map((l) => (
+              <li key={l.slug}><Link href={`/service-areas/${l.slug}`} className={link}>{l.shortName}</Link></li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="col-span-2 md:col-span-1">
+          <p className={head}>Contact</p>
+          <ul className="mt-3 text-sm">
+            <li>
+              <a href={site.phoneHref} className={`${link} gap-2`}>
+                <Phone className="h-4 w-4 text-electric" aria-hidden="true" /> {site.phone}
+                <span className="text-mist md:hidden lg:inline">call or text</span>
+              </a>
+            </li>
+            <li>
+              <a href={site.emailHref} className={`${link} gap-2 whitespace-nowrap`}>
+                <Mail className="h-4 w-4 shrink-0 text-electric" aria-hidden="true" /> {site.email}
+              </a>
+            </li>
+          </ul>
+          <Link href="/contact" className="btn-primary btn-sm mt-4">Get a Free Quote</Link>
+        </div>
       </div>
-      <div className="on-slab relative z-10 border-t border-white/10 py-5 text-center text-xs text-chrome">
-        &copy; {new Date().getFullYear()} {site.name}. {site.tagline}
-        <span className="mx-2 hidden text-white/30 sm:inline" aria-hidden="true">|</span>
-        <span className="mt-1.5 block sm:mt-0 sm:inline">
-        Web design by{" "}
-        <a
-          href="https://coastalsolutionsmedia.com"
-          target="_blank"
-          rel="noopener"
-          className="font-semibold text-white underline decoration-electric/60 underline-offset-4 transition-colors hover:text-electric"
-        >
-          Coastal Solutions Media
-        </a>
-        </span>
+
+      {/* legal and credit share one thin bar, kept clear of the Ask No BS button */}
+      <div className="on-slab relative z-10 border-t border-white/10">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 py-3.5 pl-5 pr-24 text-xs text-chrome sm:gap-x-4 sm:pl-6 2xl:pr-6">
+          <span>&copy; {new Date().getFullYear()} {site.name}</span>
+          {legalLinks.map((l) => (
+            <Link key={l.href} href={l.href} className="inline-flex min-h-6 items-center transition-colors duration-150 hover:text-white">{l.label}</Link>
+          ))}
+          <p className="w-full md:ml-auto md:w-auto">
+            Web design by{" "}
+            <a
+              href="https://coastalsolutionsmedia.com"
+              target="_blank"
+              rel="noopener"
+              className="font-semibold text-white underline decoration-electric/60 underline-offset-4 transition-colors hover:text-electric"
+            >
+              Coastal Solutions Media
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );

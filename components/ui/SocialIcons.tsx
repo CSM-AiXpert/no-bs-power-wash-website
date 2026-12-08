@@ -1,6 +1,5 @@
 /** Brand-colored social SVG icons (CSM-style colorful fills, no emoji). */
 
-import { siNextdoor } from "simple-icons";
 
 export function FacebookIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -20,8 +19,10 @@ export function LinkedInIcon({ className = "h-5 w-5" }: { className?: string }) 
 
 export function NextdoorIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" role="img">
-      <path fill={`#${siNextdoor.hex}`} d={siNextdoor.path} />
+    // simple-icons ships the Nextdoor wordmark, which reads as a dash at
+    // 20px; this is the house mark in Nextdoor green instead
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path fill="#8ED500" d="M12 2.6 1.6 10.9l1.5 1.9 1.4-1.1V21h5.6v-5.6a1.9 1.9 0 0 1 3.8 0V21h5.6v-9.3l1.4 1.1 1.5-1.9L12 2.6z" />
     </svg>
   );
 }

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/data/site";
-import Reveal from "@/components/motion/Reveal";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions",
@@ -10,13 +9,13 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <section className="mx-auto max-w-3xl px-4 pb-24 pt-32 sm:px-6">
-      <Reveal>
-        <p className="eyebrow">Legal</p>
-        <h1 className="mt-3 font-hero text-4xl font-extrabold text-white">Terms &amp; Conditions</h1>
-        <p className="mt-2 text-sm text-mist">Last Updated: August 12, 2026</p>
-      </Reveal>
-      <div className="article-body mt-8">
+    <section className="relative isolate mx-auto max-w-3xl px-5 pb-24 pt-32 sm:px-6 sm:pt-36">
+      <div aria-hidden="true" className="hero-scrim pointer-events-none absolute inset-0 -z-10" />
+      <p className="eyebrow on-slab">Legal</p>
+      <h1 className="font-hero on-slab mt-3 text-[clamp(2.5rem,6vw,4.25rem)] leading-[0.92] text-white">Terms &amp; Conditions</h1>
+      <p className="on-slab mt-3 text-sm text-chrome">Last Updated: August 12, 2026</p>
+      <div className="article-body glass-deep mt-8 rounded-2xl px-6 py-8 [--g-alpha:0.62] sm:px-10 sm:py-10">
+        <div className="relative z-[2]">
         <p>
           These Terms and Conditions (&quot;Terms&quot;) govern your use of the services provided by {site.name} (&quot;Company,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;), owned and operated by {site.owner} and serving {site.areasLine}. By using our services or providing your contact information, you agree to these Terms.
         </p>
@@ -72,6 +71,7 @@ export default function TermsPage() {
         <p>
           {site.name} | Owner: {site.owner} | Serving {site.areasLine} | Email: <a href={site.emailHref} className="text-electric underline underline-offset-4">{site.email}</a> | Phone: <a href={site.phoneHref} className="text-electric underline underline-offset-4">{site.phone}</a> | Website: {site.url}
         </p>
+        </div>
       </div>
     </section>
   );

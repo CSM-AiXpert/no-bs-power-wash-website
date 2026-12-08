@@ -40,7 +40,7 @@ export default function Nav() {
           and mobile sheet are not inside a backdrop root and blur for real. */}
       <div
         aria-hidden="true"
-        className={`bar-glass pointer-events-none absolute inset-x-0 top-0 h-16 [--bar-alpha:0.55] [--bar-bright:0.7] transition-opacity duration-300 ${scrolled || open ? "opacity-100" : "opacity-0"}`}
+        className={`bar-glass pointer-events-none absolute inset-x-0 top-0 h-16 [--bar-alpha:0.46] [--bar-bright:0.86] transition-opacity duration-300 ${scrolled || open ? "opacity-100" : "opacity-0"}`}
       />
       <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="group flex items-center gap-3">
@@ -125,26 +125,28 @@ export default function Nav() {
       {open && (
         <nav
           id="mobile-nav"
-          className="glass-deep mx-3 mt-2 max-h-[calc(100svh-6.5rem)] overflow-y-auto rounded-2xl px-4 pb-5 pt-1 md:hidden"
+          className="glass-deep mx-3 mt-2 overflow-hidden rounded-2xl [--g-alpha:0.86] [--g-blur:28px] md:hidden"
           aria-label="Mobile"
         >
+          {/* the glass frame stays put; only this inner list scrolls, so the rim never scrolls away */}
+          <div data-menu-scroll="" className="relative z-[2] max-h-[calc(100svh-6.5rem)] overflow-y-auto overscroll-contain px-4 pb-5 pt-1 [@media(max-height:760px)]:pb-48">
           {nav.map((n) => (
             <div key={n.href} className="relative z-[2]">
               <Link
                 href={n.href}
                 onClick={() => setOpen(false)}
-                className="block border-b border-white/10 py-3 text-base font-semibold text-white transition-colors hover:text-electric"
+                className="flex min-h-12 items-center border-b border-white/10 text-base font-semibold text-white transition-colors hover:text-electric"
               >
                 {n.label}
               </Link>
               {n.label === "Services" && (
-                <div className="border-b border-white/10 pb-2">
+                <div className="grid grid-cols-2 gap-x-3 border-b border-white/10 pb-2 pl-3">
                   {services.map((s) => (
                     <Link
                       key={s.slug}
                       href={`/services/${s.slug}`}
                       onClick={() => setOpen(false)}
-                      className="block py-2 pl-4 text-sm text-chrome transition-colors hover:text-white"
+                      className="flex min-h-11 items-center text-[0.95rem] leading-tight text-chrome transition-colors hover:text-white"
                     >
                       {s.shortName}
                     </Link>
@@ -158,8 +160,9 @@ export default function Nav() {
               Get a Free Quote
             </Link>
             <a href={site.phoneHref} className="btn-glass w-full">
-              <Phone className="h-4 w-4 text-electric" aria-hidden="true" /> Call or text {site.phone}
+              <Phone className="h-4 w-4 text-electric" aria-hidden="true" /> Call or text <span className="whitespace-nowrap">{site.phone}</span>
             </a>
+          </div>
           </div>
         </nav>
       )}

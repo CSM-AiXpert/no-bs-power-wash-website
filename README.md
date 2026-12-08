@@ -6,8 +6,10 @@ Production rebuild of nobspowerwash.com. **No Games. Just Clean.**
 
 - Next.js 16 (App Router) + React 19 + TypeScript (strict)
 - Tailwind CSS v4 (theme tokens in `app/globals.css`)
-- Framer Motion (scroll reveals, hover micro-motion)
-- Raw WebGL fragment-shader hero (`components/webgl/WaterShader.tsx`): DPR-capped, pauses off-screen, `prefers-reduced-motion` + CSS fallback
+- Liquid glass system (`.glass`, `.glass-deep`, `.glass-clear`, `.btn-primary`, `.btn-glass`, `.btn-red`, `.chip`, `.bar-glass` in `app/globals.css`)
+- scrollcraft scroll engine (`lib/scrollcraft/`, mounted per route by `components/motion/ScrollCraftMount.tsx`): `data-sc-*` attributes drive reveals, kinetic type, the pinned wash act and the process rail
+- Global kinetic background (`components/webgl/PowerWashBackground.tsx` + `components/webgl/powerwash/`): raw WebGL2 stable-fluids solver with power-wash jets over a concrete slab. Tiered resolution, adaptive frame rate, pauses when hidden, still frame under `prefers-reduced-motion` or Save-Data
+- Home page signature: `components/sections/WashReveal.tsx` (scroll washes a real before photo to its after photo; draggable slider under reduced motion)
 
 ## Commands
 

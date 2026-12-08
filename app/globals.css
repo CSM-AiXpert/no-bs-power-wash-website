@@ -93,9 +93,9 @@ body {
 .btn-glass,
 .btn-red {
   --g-tint: 14 20 28;
-  --g-alpha: 0.24;
+  --g-alpha: 0.17;
   --g-blur: 16px;
-  --g-bright: 0.86;
+  --g-bright: 1;
   --g-rim: 150 205 255;
   --g-rim-alpha: 0.32;
   --g-bloom: 0.09;
@@ -168,17 +168,17 @@ body {
 
 .glass-deep {
   --g-tint: 8 12 18;
-  --g-alpha: 0.42;
+  --g-alpha: 0.2;
   --g-blur: 22px;
-  --g-bright: 0.8;
+  --g-bright: 1;
   --g-bloom: 0.06;
 }
 /* Almost clear: the streams stay visible underneath (footer, bars). */
 .glass-clear {
   --g-tint: 6 10 16;
-  --g-alpha: 0.14;
+  --g-alpha: 0.12;
   --g-blur: 5px;
-  --g-bright: 0.82;
+  --g-bright: 1;
   --g-bloom: 0.05;
   --g-rim-alpha: 0.22;
 }
@@ -290,15 +290,17 @@ a.glass, a.glass-blue, a.glass-red, button.glass,
 /* One eyebrow style: brand red, solid (never gradient text). */
 .eyebrow {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.26em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--color-signal-ink);
 }
-/* Type set straight on the moving slab gets an offset shadow, never a halo. */
+/* Type set straight on the moving slab gets an offset shadow, never a halo.
+   The tight first layer holds small type (eyebrows, breadcrumbs) off the
+   bright streaks without darkening the scene behind it. */
 .on-slab {
-  text-shadow: 0 1px 0 rgb(0 0 0 / 0.35), 0 6px 22px rgb(2 6 12 / 0.7);
+  text-shadow: 0 1px 2px rgb(2 6 12 / 0.8), 0 2px 10px rgb(2 6 12 / 0.55), 0 6px 22px rgb(2 6 12 / 0.7);
 }
 /* Functional scrim behind hero copy only (not full frame). */
 .hero-scrim {
@@ -312,8 +314,8 @@ a.glass, a.glass-blue, a.glass-red, button.glass,
   background:
     linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0) 70%),
     rgb(6 10 16 / var(--bar-alpha, 0.34));
-  -webkit-backdrop-filter: blur(var(--bar-blur, 14px)) saturate(170%) brightness(var(--bar-bright, 0.84));
-  backdrop-filter: blur(var(--bar-blur, 14px)) saturate(170%) brightness(var(--bar-bright, 0.84));
+  -webkit-backdrop-filter: blur(var(--bar-blur, 14px)) saturate(170%) brightness(var(--bar-bright, 0.95));
+  backdrop-filter: blur(var(--bar-blur, 14px)) saturate(170%) brightness(var(--bar-bright, 0.95));
   box-shadow:
     inset 0 -1px 0 rgb(255 255 255 / 0.08),
     0 12px 30px -20px rgb(2 6 12 / 0.9);
@@ -444,7 +446,7 @@ summary:focus-visible,
     position: absolute;
     inset: 0;
     display: flex;
-    padding: calc(4rem + clamp(0.75rem, 2.6vh, 2rem)) 0 calc(46px + clamp(0.75rem, 2.6vh, 2rem));
+    padding: calc(4rem + clamp(1.25rem, 4.5vh, 3rem)) 0 calc(46px + clamp(1.25rem, 4.5vh, 3rem));
   }
   .hd-act.sc-act--pinned .hd-deck-in {
     display: flex;
@@ -471,7 +473,7 @@ summary:focus-visible,
 
   /* the heading settles in as the stage clears */
   .hd-act.sc-act--pinned .hd-head {
-    --k: clamp(0, (var(--p) - 0.1) / 0.14, 1);
+    --k: clamp(0, (var(--p) - 0.06) / 0.14, 1);
     --e: calc(var(--k) * var(--k) * (3 - 2 * var(--k)));
     opacity: var(--e);
     transform: translate3d(0, calc((1 - var(--e)) * 2.5rem), 0);
@@ -480,7 +482,7 @@ summary:focus-visible,
   /* the deal: each card rises from below the frame, turning as it comes,
      and lands square in its slot (ease-out, so it decelerates into place) */
   .hd-act.sc-act--pinned .hd-card {
-    --k: clamp(0, (var(--p) - (0.16 + var(--i) * 0.08)) / 0.18, 1);
+    --k: clamp(0, (var(--p) - (0.1 + var(--i) * 0.07)) / 0.17, 1);
     --e: calc(1 - (1 - var(--k)) * (1 - var(--k)) * (1 - var(--k)));
     transform:
       translate3d(0, calc((1 - var(--e)) * 92vh), 0)
@@ -488,9 +490,8 @@ summary:focus-visible,
       scale(calc(0.9 + 0.1 * var(--e)));
     transform-origin: 50% 100%;
   }
-  /* the tagline and surface lines only where the frame is tall enough
-     that the photos keep their room */
-  .hd-act.sc-act--pinned :is(.hd-tag, .hd-surf) { display: none; }
+  /* the tagline only where the frame is tall enough that the photos keep their room */
+  .hd-act.sc-act--pinned .hd-tag { display: none; }
 }
 /* below lg the grid runs to the right edge, where the Ask No BS button
    (76px, 134px up from the bottom) would sit on the last tile */
@@ -499,7 +500,6 @@ summary:focus-visible,
 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 760px) and (min-width: 1024px) {
   .hd-act.sc-act--pinned .hd-tag { display: -webkit-box; }
-  .hd-act.sc-act--pinned .hd-surf { display: block; }
 }
 @media (prefers-reduced-motion: reduce), (max-height: 599px) {
   /* an ordinary section: the stage stays sticky for the engine but never moves */
@@ -534,8 +534,9 @@ html:not(.sc-ready) .wash-still { display: block; }
 /* Matches the slab's resting state so the shader fades in without a pop. */
 .pw-fallback {
   background:
-    radial-gradient(60% 55% at 76% 34%, rgba(46, 168, 255, 0.12) 0%, rgba(46, 168, 255, 0) 70%),
-    radial-gradient(140% 100% at 52% 50%, #1a2029 0%, #141920 55%, #0d1015 100%);
+    radial-gradient(60% 55% at 76% 34%, rgba(46, 168, 255, 0.16) 0%, rgba(46, 168, 255, 0) 70%),
+    radial-gradient(50% 45% at 18% 82%, rgba(46, 168, 255, 0.07) 0%, rgba(46, 168, 255, 0) 70%),
+    radial-gradient(140% 100% at 52% 50%, #162130 0%, #101824 55%, #0a0f17 100%);
 }
 .pw-canvas {
   position: absolute;
@@ -802,11 +803,11 @@ html:not(.sc-ready) .wash-still { display: block; }
 }
 
 .footer-outline-mark {
-  top: 3%;
+  top: 4%;
   bottom: auto;
-  height: 70%;
+  height: 76%;
   font-family: var(--font-mono);
-  font-size: clamp(12rem, 31vw, 28rem);
+  font-size: clamp(9rem, 22vw, 19rem);
   font-weight: 900;
   line-height: .72;
   letter-spacing: -.11em;

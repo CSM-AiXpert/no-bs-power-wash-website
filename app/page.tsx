@@ -1,13 +1,17 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { Phone, ArrowRight, ShieldCheck, MessageSquare, Sparkles, MapPin } from "lucide-react";
-import Reveal from "@/components/motion/Reveal";
+import { ArrowRight, ShieldCheck, MessageSquare, Sparkles, MapPin } from "lucide-react";
 import CTABand from "@/components/layout/CTABand";
 import BeforeAfterSlider from "@/components/results/BeforeAfterSlider";
-import ServiceIcon from "@/components/ui/ServiceIcon";
+import LoopVideo from "@/components/ui/LoopVideo";
+import DroneClip from "@/components/ui/DroneClip";
+import DroneBand from "@/components/sections/DroneBand";
+import WashReveal from "@/components/sections/WashReveal";
+import HeroDeck from "@/components/sections/HeroDeck";
+import HomeSeoSections from "@/components/sections/HomeSeoSections";
 import { site } from "@/lib/data/site";
-import { services } from "@/lib/data/services";
 import { pairs } from "@/lib/data/results";
 import { posts } from "@/lib/data/blog";
 
@@ -16,10 +20,34 @@ export const metadata: Metadata = {
 };
 
 const problems = [
-  { title: "Green siding", body: "That green film is algae feeding on your siding. Humidity here means it never stops on its own.", service: "house-washing" },
-  { title: "Black roof streaks", body: "A living bacteria called gloeocapsa magma. High pressure voids warranties. Soft washing kills it.", service: "roof-cleaning" },
-  { title: "Dark, slick concrete", body: "Mildew in the pores of your driveway. It is ugly in photos and slippery when wet.", service: "driveway-concrete-cleaning" },
-  { title: "Funky screened porch", body: "Pollen, mildew, and cobwebs pile up fast in a Lowcountry porch. Gentle rinse, done right.", service: "screened-porch-cleaning" },
+  {
+    title: "Green siding",
+    body: "That green film is algae feeding on your siding. Humidity here means it never stops on its own.",
+    service: "house-washing",
+    image: "vinyl-siding-with-heavy-green-algae-before-a-soft-wash.webp",
+    alt: "Vinyl siding covered in green algae before washing",
+  },
+  {
+    title: "Black roof streaks",
+    body: "A living bacteria called gloeocapsa magma. High pressure voids warranties. Soft washing kills it.",
+    service: "roof-cleaning",
+    image: "metal-roof-with-grime-streaks-being-treated-during-a-roof-cleaning.webp",
+    alt: "Metal roof with dark grime streaks before cleaning",
+  },
+  {
+    title: "Dark, slick concrete",
+    body: "Mildew in the pores of your driveway. It is ugly in photos and slippery when wet.",
+    service: "driveway-concrete-cleaning",
+    image: "pool-deck-concrete-with-dark-staining-before-cleaning.webp",
+    alt: "Pool deck concrete with dark staining before cleaning",
+  },
+  {
+    title: "Funky screened porch",
+    body: "Pollen, mildew, and cobwebs pile up fast in a Lowcountry porch. Gentle rinse, done right.",
+    service: "screened-porch-cleaning",
+    image: "screened-patio-concrete-floor-stained-before-cleaning.webp",
+    alt: "Screened patio concrete floor stained before cleaning",
+  },
 ];
 
 const why = [
@@ -29,200 +57,218 @@ const why = [
   { icon: MapPin, title: "Local, on purpose", body: "Bluffton, Hilton Head Island, and Beaufort. We know what Lowcountry humidity does to a home because we live in it too." },
 ];
 
+const steps = [
+  { t: "Reach out", b: "Call, text, or send the quote form. Tell us what you are looking at. Photos help but are not required." },
+  { t: "Get a straight quote", b: "A real price based on your property and the right method for each surface. No pressure, no games." },
+];
+
+/** entrance stagger that never delays the hover response */
+const stagger = (i: number, step = 70) => ({ "--sc-d": `${i * step}ms` }) as CSSProperties;
+
 export default function HomePage() {
   const featured = pairs.slice(0, 3);
-  const latest = posts.slice(0, 3);
+  const [lead, ...more] = posts.slice(0, 3);
   return (
     <>
-      {/* HERO */}
-      <section className="relative flex min-h-[92svh] items-center overflow-hidden pt-16">
-        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="min-w-0">
-            <Reveal eager>
-              <p className="mb-4 inline-flex items-center gap-2 rounded-full glass px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-electric">
-                <MapPin className="h-3.5 w-3.5" aria-hidden="true" /> Serving The Greater Lowcountry
-              </p>
-            </Reveal>
-            <Reveal eager>
-              <h1 className="font-hero text-5xl font-extrabold leading-[0.95] tracking-tight text-white drop-shadow-[0_4px_30px_rgba(0,0,0,0.6)] sm:text-7xl">
-                <span className="text-signal drop-shadow-[0_0_28px_rgba(244,42,30,0.55)]">No Games.</span><br />
-                <span className="text-electric drop-shadow-[0_0_28px_rgba(46,168,255,0.55)]">Just Clean.</span>
-              </h1>
-            </Reveal>
-            <Reveal eager>
-              <p className="mt-6 max-w-lg text-lg leading-relaxed text-chrome">
-                Quality results without the BS. Pressure washing, power washing, and soft washing for Lowcountry homes and businesses, done with the right method for the surface.
-              </p>
-            </Reveal>
-            <Reveal eager>
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-                <Link href="/contact" className="rounded-lg bg-electric/90 px-8 py-4 text-center text-base font-bold text-ink transition-colors duration-200 hover:bg-white">
-                  Get a Free Quote
-                </Link>
-                <a href={site.phoneHref} className="flex items-center justify-center gap-2 rounded-lg glass px-8 py-4 text-base font-semibold text-white transition-colors duration-200 hover:border-electric">
-                  <Phone className="h-4 w-4 text-electric" aria-hidden="true" /> Call or text {site.phone}
-                </a>
-              </div>
-            </Reveal>
-          </div>
-          <Reveal eager className="hidden lg:block">
-            <div className="relative">
-              <Image src="/brand/nobs-logo.webp" alt="No BS Power Wash emblem: No Games. Just Clean." width={1024} height={1024} priority sizes="448px" quality={62}
-                className="mx-auto w-full max-w-md" />
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      {/* 1 RECOGNITION, then the deal: the hero splits apart on the first
+          scroll and the six services are dealt up onto the slab. */}
+      <HeroDeck />
 
-      {/* SERVICES */}
-      <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
-        <Reveal>
-          <p className="eyebrow">What we clean</p>
-          <h2 className="mt-3 font-display text-3xl font-extrabold text-white sm:text-4xl">Every exterior surface. One straight shooter.</h2>
-        </Reveal>
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((s, i) => (
-            <Reveal key={s.slug} delay={i * 0.05}>
-              <Link href={`/services/${s.slug}`} className="group flex h-full cursor-pointer flex-col rounded-2xl border glass p-6 transition-colors duration-200 hover:border-electric/60 lift">
-                <ServiceIcon name={s.icon} className="h-7 w-7 text-electric" />
-                <h3 className="mt-4 font-display text-lg font-bold text-white">{s.shortName}</h3>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-mist">{s.tagline}</p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-electric">
-                  See the service <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
-                </span>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* PROBLEMS */}
-      <section className="band glass-deep my-12 py-16">
-        <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
-          <Reveal>
-            <p className="eyebrow">Sound familiar?</p>
-            <h2 className="mt-3 max-w-2xl font-display text-3xl font-extrabold text-white sm:text-4xl">Lowcountry grime is not dirt. It is alive, and it is winning.</h2>
-          </Reveal>
+      {/* 3 TENSION: the headline assembles, real before photos wipe in */}
+      <section data-sc-act="flow" className="band glass-deep my-10 overflow-hidden">
+        <div className="relative z-[2] mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
+          <h2 className="max-w-4xl font-display text-4xl font-extrabold leading-[1.04] tracking-[-0.02em] text-white sm:text-6xl">
+            <span data-sc-cue="0.04" data-sc-kinetic="words" className="block">Lowcountry grime is not dirt.</span>
+            <span data-sc-cue="0.1" data-sc-kinetic="words" className="block text-signal-ink">It is alive, and it is winning.</span>
+          </h2>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {problems.map((p, i) => (
-              <Reveal key={p.title} delay={i * 0.06}>
-                <Link href={`/services/${p.service}`} className="block h-full cursor-pointer rounded-2xl border glass p-6 transition-colors duration-200 hover:border-electric/60 lift">
-                  <h3 className="font-display text-base font-bold text-white">{p.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-mist">{p.body}</p>
-                </Link>
-              </Reveal>
+              <Link
+                key={p.title}
+                href={`/services/${p.service}`}
+                data-sc-reveal="up"
+                data-sc-reveal-at={`${0.1 + i * 0.05} ${0.32 + i * 0.05}`}
+                className="glass lift group flex h-full cursor-pointer flex-col rounded-2xl p-2"
+              >
+                <div className="relative z-[2] aspect-[4/3] overflow-hidden rounded-xl bg-ink/40">
+                  <Image
+                    src={`/results/${p.image}`}
+                    alt={p.alt}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 300px"
+                    className="object-cover"
+                  />
+                  <span className="chip chip-red absolute left-2.5 top-2.5">Before</span>
+                </div>
+                <div className="relative z-[2] flex flex-1 flex-col px-3 pb-3 pt-4">
+                  <h3 className="font-display text-lg font-extrabold text-white">{p.title}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-chrome">{p.body}</p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-electric">
+                    How we fix it <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
+                  </span>
+                </div>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* RESULTS PREVIEW */}
-      <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
-        <Reveal>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="eyebrow">Proof, not promises</p>
-              <h2 className="mt-3 font-display text-3xl font-extrabold text-white sm:text-4xl">Drag the line. Real jobs, real results.</h2>
-            </div>
-            <Link href="/results" className="inline-flex items-center gap-2 rounded-md bg-ink/90 px-3 py-2 text-sm font-semibold text-electric hover:text-white">
-              See all results <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-        </Reveal>
-        <div className="mt-12 grid gap-8 md:grid-cols-3">
-          {featured.map((p, i) => (
-            <Reveal key={p.id} delay={i * 0.08}>
-              <BeforeAfterSlider before={p.before} after={p.after} beforeAlt={p.beforeAlt} afterAlt={p.afterAlt} title={p.title} />
-            </Reveal>
-          ))}
-        </div>
-      </section>
+      {/* 4 PEAK: the reader's scroll washes the wall */}
+      <WashReveal />
 
-      {/* WHY NO BS */}
-      <section className="band glass-deep my-12 py-16">
-        <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
-          <Reveal>
-            <p className="eyebrow">Why No BS</p>
-            <h2 className="mt-3 font-display text-3xl font-extrabold text-white sm:text-4xl">We don&rsquo;t cut corners. We clean them.</h2>
-          </Reveal>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2">
+      {/* 5 BREATH: the same kind of job from the air, slowed down */}
+      <DroneBand />
+
+      {/* 6 RELIEF: why No BS, an editorial list rather than another card grid */}
+      <section className="band glass-deep my-10 overflow-hidden">
+        <div className="relative z-[2] mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[0.85fr_1.15fr]">
+          <div data-sc-in="">
+            <h2 className="font-display text-4xl font-extrabold tracking-[-0.02em] text-white sm:text-5xl">
+              We don&rsquo;t cut corners. <span className="text-electric">We clean them.</span>
+            </h2>
+            <p className="mt-5 max-w-md text-lg leading-relaxed text-chrome">
+              From the first call to the final walk-through, here is what dealing with the owner gets you.
+            </p>
+            <Link href="/contact" className="btn-glass mt-8">
+              Ask about the referral program
+            </Link>
+            {/* the rig that does it: real footage, half speed */}
+            <div className="relative mt-10 hidden aspect-[16/10] overflow-hidden rounded-2xl ring-1 ring-white/10 lg:block">
+              <DroneClip name="rig-glide" className="absolute inset-0 h-full w-full object-cover" />
+            </div>
+          </div>
+          <ul className="divide-y divide-white/10 border-y border-white/10">
             {why.map((w, i) => (
-              <Reveal key={w.title} delay={i * 0.06}>
-                <div className="flex h-full gap-4 rounded-2xl border glass p-6">
-                  <w.icon className="h-6 w-6 shrink-0 text-electric" aria-hidden="true" />
-                  <div>
-                    <h3 className="font-display text-base font-bold text-white">{w.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-mist">{w.body}</p>
-                  </div>
+              <li key={w.title} data-sc-in="" style={stagger(i, 80)} className="flex gap-5 py-6">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-electric/12 ring-1 ring-electric/35">
+                  <w.icon className="h-5 w-5 text-electric" aria-hidden="true" />
+                </span>
+                <div>
+                  <h3 className="font-display text-xl font-extrabold text-white">{w.title}</h3>
+                  <p className="mt-1.5 text-base leading-relaxed text-chrome">{w.body}</p>
                 </div>
-              </Reveal>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 7 PROOF IN HAND: drag the line yourself */}
+      <section className="mx-auto max-w-7xl px-5 py-24 sm:px-6">
+        <div data-sc-in="" className="flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <p className="eyebrow on-slab">Proof, not promises</p>
+            <h2 className="on-slab mt-3 font-display text-4xl font-extrabold tracking-[-0.02em] text-white sm:text-5xl">
+              Now you drag the line.
+            </h2>
+          </div>
+          <Link href="/results" className="btn-glass btn-sm">
+            See all results <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+        <div className="mt-12 grid gap-6 md:grid-cols-3">
+          {featured.map((p) => (
+            <BeforeAfterSlider key={p.id} before={p.before} after={p.after} beforeAlt={p.beforeAlt} afterAlt={p.afterAlt} title={p.title} />
+          ))}
+        </div>
+      </section>
+
+      {/* 8 MOMENTUM: how it works, travelled sideways */}
+      {/* overflow-x-clip: the rail is clipped from first paint, before the engine
+          styles the stage, so phones never lay out at the rail's full width */}
+      <section data-sc-act="pan" data-sc-span="2.3" aria-labelledby="process-title" className="relative overflow-x-clip">
+        <div data-sc-stage="" className="flex items-center">
+          <div
+            data-sc-pan="0"
+            className="w-max shrink-0 items-center gap-5 pl-[max(1.25rem,calc((100vw-80rem)/2+1.5rem))] pr-[max(1.25rem,calc((100vw-80rem)/2+1.5rem))]"
+          >
+            <div className="w-[min(84vw,26rem)] shrink-0 pr-4">
+              <h2 id="process-title" className="on-slab font-display text-4xl font-extrabold tracking-[-0.02em] text-white sm:text-6xl">
+                Three steps. <span className="text-electric">Zero hassle.</span>
+              </h2>
+              <p className="on-slab mt-5 text-lg leading-relaxed text-chrome">
+                Here is the whole thing, start to finish.
+              </p>
+            </div>
+            {steps.map((s, i) => (
+              <article key={s.t} className="glass w-[min(84vw,24rem)] shrink-0 rounded-2xl p-7 sm:p-8">
+                <p className="font-mono-hud text-xs font-bold uppercase tracking-[0.2em] text-signal-ink">Step {i + 1}</p>
+                <h3 className="mt-4 font-display text-3xl font-extrabold text-white">{s.t}</h3>
+                <p className="mt-3 text-base leading-relaxed text-chrome">{s.b}</p>
+              </article>
+            ))}
+            <article className="glass flex w-[min(84vw,44rem)] shrink-0 flex-col gap-6 rounded-2xl p-3 sm:flex-row sm:items-center sm:p-4">
+              <div className="relative z-[2] mx-auto aspect-[9/16] h-[min(52svh,30rem)] shrink-0 overflow-hidden rounded-xl bg-ink/50 sm:mx-0">
+                <LoopVideo
+                  src="/media/nobs-wash-loop.mp4"
+                  poster="/media/nobs-wash-loop-poster.webp"
+                  label="No BS Power Wash washing vinyl siding with an extension wand"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div className="relative z-[2] px-4 pb-4 sm:px-2 sm:pb-0">
+                <p className="font-mono-hud text-xs font-bold uppercase tracking-[0.2em] text-signal-ink">Step 3</p>
+                <h3 className="mt-4 font-display text-3xl font-extrabold text-white">Watch it come clean</h3>
+                <p className="mt-3 text-base leading-relaxed text-chrome">
+                  We show up when we said we would, do the work right, and walk it with you when we are done. That is real footage from a real job.
+                </p>
+              </div>
+            </article>
+            <div className="glass-blue w-[min(84vw,22rem)] shrink-0 rounded-2xl p-7 sm:p-8">
+              <h3 className="relative z-[2] font-display text-3xl font-extrabold text-white">Ready when you are.</h3>
+              <p className="relative z-[2] mt-3 text-base leading-relaxed text-chrome">Call, text, or send the form. You get a straight answer.</p>
+              <Link href="/contact" className="btn-primary mt-6 w-full">
+                Get a Free Quote
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 9 READ MORE: one lead story, two short ones */}
+      <section className="mx-auto max-w-7xl px-5 py-24 sm:px-6">
+        <div data-sc-in="" className="flex flex-wrap items-end justify-between gap-5">
+          <h2 className="on-slab font-display text-4xl font-extrabold tracking-[-0.02em] text-white sm:text-5xl">
+            Useful answers. <span className="text-signal-ink">No fluff.</span>
+          </h2>
+          <Link href="/blog" className="btn-glass btn-sm">
+            All articles <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+        <div className="mt-12 grid gap-5 lg:grid-cols-[1.25fr_1fr]">
+          {lead && (
+            <Link href={`/blog/${lead.slug}`} data-sc-in="" className="glass lift group flex cursor-pointer flex-col rounded-2xl p-2">
+              <div className="relative z-[2] aspect-[16/9] overflow-hidden rounded-xl">
+                <Image src={`/results/${lead.image}`} alt={lead.imageAlt} fill sizes="(max-width: 1024px) 100vw, 680px" className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.03]" />
+              </div>
+              <div className="relative z-[2] flex flex-1 flex-col px-4 pb-4 pt-5">
+                <p className="font-mono-hud text-[0.7rem] font-bold uppercase tracking-[0.16em] text-mist">{lead.service} &middot; {lead.dateLabel}</p>
+                <h3 className="mt-2 font-display text-2xl font-extrabold leading-snug text-white">{lead.title}</h3>
+                <p className="mt-2 text-base leading-relaxed text-chrome">{lead.excerpt}</p>
+              </div>
+            </Link>
+          )}
+          <div className="grid gap-5">
+            {more.map((p, i) => (
+              <Link key={p.slug} href={`/blog/${p.slug}`} data-sc-in="" style={stagger(i + 1, 90)} className="glass lift group grid cursor-pointer grid-cols-[8.5rem_1fr] gap-4 rounded-2xl p-2 sm:grid-cols-[11rem_1fr]">
+                <div className="relative z-[2] overflow-hidden rounded-xl">
+                  <Image src={`/results/${p.image}`} alt={p.imageAlt} fill sizes="176px" className="object-cover" />
+                </div>
+                <div className="relative z-[2] py-3 pr-3">
+                  <p className="font-mono-hud text-[0.7rem] font-bold uppercase tracking-[0.16em] text-mist">{p.service}</p>
+                  <h3 className="mt-2 font-display text-lg font-extrabold leading-snug text-white">{p.title}</h3>
+                  <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-chrome">{p.excerpt}</p>
+                </div>
+              </Link>
             ))}
           </div>
-          <Reveal delay={0.1}>
-            <div className="mt-10 text-center">
-              <Link href="/contact" className="inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-signal/55 bg-signal/10 px-7 py-3 text-sm font-bold text-white transition-colors hover:border-electric hover:bg-electric/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric">
-                Ask about Referral program
-              </Link>
-            </div>
-          </Reveal>
         </div>
       </section>
 
-      {/* PROCESS */}
-      <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
-        <Reveal>
-          <p className="eyebrow">How it works</p>
-          <h2 className="mt-3 font-display text-3xl font-extrabold text-white sm:text-4xl">Three steps. Zero hassle.</h2>
-        </Reveal>
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
-          {[
-            { n: "01", t: "Reach out", b: "Call, text, or send the quote form. Tell us what you are looking at. Photos help but are not required." },
-            { n: "02", t: "Get a straight quote", b: "A real price based on your property and the right method for each surface. No pressure, no games." },
-            { n: "03", t: "Watch it come clean", b: "We show up when we said we would, do the work right, and walk it with you when we are done." },
-          ].map((s, i) => (
-            <Reveal key={s.n} delay={i * 0.08}>
-              <div className="h-full rounded-2xl border glass p-7">
-                <span className="font-display text-4xl font-extrabold text-electric/40">{s.n}</span>
-                <h3 className="mt-3 font-display text-lg font-bold text-white">{s.t}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-mist">{s.b}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
+      {/* 9 COMMITMENT */}
+      <HomeSeoSections />
 
-      {/* LATEST RESOURCES */}
-      <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
-        <Reveal>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="eyebrow">From the blog</p>
-              <h2 className="mt-3 font-display text-3xl font-extrabold text-white sm:text-4xl">Useful answers. No fluff.</h2>
-            </div>
-            <Link href="/blog" className="inline-flex items-center gap-2 rounded-md bg-ink/90 px-3 py-2 text-sm font-semibold text-electric hover:text-white">
-              All articles <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-        </Reveal>
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
-          {latest.map((p, i) => (
-            <Reveal key={p.slug} delay={i * 0.06}>
-              <Link href={`/blog/${p.slug}`} className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border glass transition-colors duration-200 hover:border-electric/60 lift">
-                <div className="relative aspect-[16/9] overflow-hidden">
-                  <Image src={`/results/${p.image}`} alt={p.imageAlt} fill sizes="(max-width: 768px) 100vw, 400px" quality={60} className="object-cover transition-transform duration-500 group-hover:scale-105" />
-                </div>
-                <div className="flex flex-1 flex-col p-5">
-                  <p className="eyebrow">{p.service} &middot; {p.dateLabel}</p>
-                  <h3 className="mt-2 font-display text-base font-bold leading-snug text-white">{p.title}</h3>
-                  <p className="mt-2 flex-1 text-sm text-mist">{p.excerpt}</p>
-                </div>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      <CTABand />
+      <CTABand kinetic clip="overhead-tech" title="Get your property cleaned without the hassle." />
     </>
   );
 }

@@ -122,7 +122,7 @@ export default function ResultsPage() {
         </div>
       </section>
 
-      <CTABand title="Your property could be the next before and after." sub="Send a couple photos or just describe what you are seeing. Free quote, straight answer." />
+      <CTABand clip="clean-line" title="Your property could be the next before and after." sub="Send a couple photos or just describe what you are seeing. Free quote, straight answer." />
     </>
   );
 }
